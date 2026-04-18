@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fraud Analytics Dashboard - PQBank Security</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    h1, h2, h3 { font-family: 'Poppins', sans-serif; }
+    .pulse-dot { animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    .custom-scroll::-webkit-scrollbar { width: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-800 antialiased min-h-screen">
+  <!-- Navbar -->
+  <nav class="fixed top-0 w-full z-50 bg-white/80 backdrop-blur-md border-b border-slate-200 px-6 py-3 flex justify-between items-center">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center text-white font-black">PQ</div>
+      <span class="text-xl font-bold tracking-tight text-slate-900">PQBank <span class="text-indigo-600">Analytics</span></span>
+    </div>
+    <div class="hidden md:flex items-center bg-slate-100 rounded-xl p-1 gap-1">
+      <a href="/index.html" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-white transition-all">Home</a>
+      <a href="/sender.html" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-white transition-all">Sender</a>
+      <a href="/admin.html" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-white transition-all">Admin</a>
+      <a href="/fraud-analytics.html" class="px-4 py-2 rounded-lg text-sm font-medium text-indigo-600 bg-indigo-50 transition-all">Analytics</a>
+    </div>
+    <div class="flex items-center gap-4">
+      <button id="navLogout" class="text-xs font-bold text-red-500 hover:bg-red-50 rounded-lg px-2 py-1 transition-colors">Logout</button>
+    </div>
+  </nav>
+
+  <main class="pt-24 pb-12 px-6 max-w-7xl mx-auto space-y-8">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+      <div>
+        <h2 class="text-3xl font-bold text-slate-900">📊 Fraud Analytics Dashboard</h2>
+        <p class="text-slate-500 mt-1">Advanced scam detection insights and network visualization</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <button id="btnRefreshAll" class="px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-bold hover:bg-indigo-700 transition-all flex items-center gap-2">
+          <span>🔄</span> Refresh All Data
+        </button>
+      </div>
+    </div>
+
+    <!-- KPI Cards Row -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 hover:shadow-md transition-all">
+        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Total Scans</p>
+        <p class="text-3xl font-black text-slate-900 mt-1" id="kpiScans">0</p>
+        <p class="text-[10px] text-indigo-500 font-bold mt-1">All-time</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 hover:shadow-md transition-all">
+        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Scams Blocked</p>
+        <p class="text-3xl font-black text-red-600 mt-1" id="kpiBlocked">0</p>
+        <p class="text-[10px] text-red-400 font-bold mt-1">Threats neutralized</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 hover:shadow-md transition-all">
+        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Avg Risk Score</p>
+        <p class="text-3xl font-black text-amber-600 mt-1" id="kpiAvgRisk">0.00</p>
+        <p class="text-[10px] text-amber-400 font-bold mt-1">Across all txns</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 hover:shadow-md transition-all">
+        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Graph Nodes</p>
+        <p class="text-3xl font-black text-indigo-600 mt-1" id="kpiNodes">0</p>
+        <p class="text-[10px] text-indigo-400 font-bold mt-1">Network entities</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 hover:shadow-md transition-all">
+        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Suspicious Links</p>
+        <p class="text-3xl font-black text-rose-600 mt-1" id="kpiEdges">0</p>
+        <p class="text-[10px] text-rose-400 font-bold mt-1">Connected accounts</p>
+      </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <!-- Risk Level Distribution (Pie Chart) -->
+      <div class="bg-white p-8 rounded-[32px] shadow-sm border border-slate-200">
+        <h3 class="text-lg font-bold text-slate-900 mb-6 flex items-center gap-3">
+          <span class="w-10 h-10 bg-indigo-100 text-indigo-600 rounded-xl flex items-center justify-center">📈</span>
+          Risk Level Distribution
+        </h3>
+        <div class="relative h-[300px]">
+          <canvas id="riskPieChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Transaction Volume Over Time (Bar Chart) -->
+      <div class="bg-white p-8 rounded-[32px] shadow-sm border border-slate-200">
+        <h3 class="text-lg font-bold text-slate-900 mb-6 flex items-center gap-3">
+          <span class="w-10 h-10 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center">📊</span>
+          Risk Score Distribution
+        </h3>
+        <div class="relative h-[300px]">
+          <canvas id="riskHistogram"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Graph Fraud Network Visualization -->
+    <div class="bg-slate-900 p-8 rounded-[32px] shadow-xl relative overflow-hidden">
+      <div class="absolute top-0 right-0 w-48 h-48 bg-indigo-600/20 blur-[80px] rounded-full -mr-24 -mt-24"></div>
+      <h3 class="text-xl font-bold text-white mb-2 relative flex items-center gap-3">
+        <span class="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center">🕸️</span>
+        Transaction Network Graph
+      </h3>
+      <p class="text-slate-400 text-sm mb-6 relative">Nodes represent accounts, edges represent transactions. Red nodes indicate suspicious network participants.</p>
+      <div class="relative bg-slate-800/50 rounded-2xl border border-white/10 p-6" style="min-height: 450px;">
+        <canvas id="graphCanvas" class="w-full" style="height: 400px;"></canvas>
+      </div>
+      <div class="flex items-center gap-6 mt-4 relative">
+        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-emerald-500"></span><span class="text-xs text-slate-400">Safe Account</span></div>
+        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-red-500"></span><span class="text-xs text-slate-400">Suspicious Account</span></div>
+        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-amber-400"></span><span class="text-xs text-slate-400">Under Review</span></div>
+        <div class="flex items-center gap-2"><span class="w-8 h-[2px] bg-slate-500"></span><span class="text-xs text-slate-400">Transaction Link</span></div>
+      </div>
+    </div>
+
+    <!-- Scam Detection Module Performance -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div class="bg-white p-8 rounded-[32px] shadow-sm border border-slate-200">
+        <h3 class="text-lg font-bold text-slate-900 mb-6 flex items-center gap-3">
+          <span class="w-10 h-10 bg-purple-100 text-purple-600 rounded-xl flex items-center justify-center">🔬</span>
+          NLP Scam Model
+        </h3>
+        <div class="space-y-4">
+          <div class="flex justify-between text-sm"><span class="text-slate-500">Model Type</span><span class="font-bold text-slate-900">TF-IDF + Logistic Regression</span></div>
+          <div class="flex justify-between text-sm"><span class="text-slate-500">Training Accuracy</span><span class="font-bold text-emerald-600">95.2%</span></div>
+          <div class="flex justify-between text-sm"><span class="text-slate-500">Precision</span><span class="font-bold text-blue-600">93.8%</span></div>
+          <div class="flex justify-between text-sm"><span class="text-slate-500">Recall</span><span class="font-bold text-indigo-600">96.1%</span></div>
+          <div class="flex justify-between text-sm"><span class="text-slate-500">Messages Analyzed</span><span class="font-bold text-slate-900" id="nlpCount">0</span></div>
+        </div>
+      </div>
+
+      <div class="bg-white p-8 rounded-[32px] shadow-sm border border-slate-200">
+        <h3 class="text-lg font-bold text-slate-900 mb-6 flex items-center gap-3">
+          <span class="w-10 h-10 bg-rose-100 text-rose-600 rounded-xl flex items-center justify-center">📱</span>
+          QR Scanner Module
+        </h3>
+        <div class="space-y-4">
+          <div class="flex justify-between text-sm"><span class="text-slate-500">Decoder</span><span class="font-bold text-slate-900">pyzbar + OpenCV</span></div>
+          <div class="flex justify-between text-sm"><span class="text-slate-500">Supported Formats</span><span class="font-bold text-slate-900">QR, DataMatrix</span></div>
+          <div class="flex justify-between text-sm"><span class="text-slate-500">UPI Detection</span><span class="font-bold text-emerald-600">✅ Active</span></div>
+          <div class="flex justify-between text-sm"><span class="text-slate-500">Malicious URL Check</span><span class="font-bold text-emerald-600">✅ Active</span></div>
+          <div class="flex justify-between text-sm"><span class="text-slate-500">QR Scans</span><span class="font-bold text-slate-900" id="qrCount">0</span></div>
+        </div>
+      </div>
+
+      <div class="bg-white p-8 rounded-[32px] shadow-sm border border-slate-200">
+        <h3 class="text-lg font-bold text-slate-900 mb-6 flex items-center gap-3">
+          <span class="w-10 h-10 bg-amber-100 text-amber-600 rounded-xl flex items-center justify-center">🧠</span>
+          Behavioral Detection
+        </h3>
+        <div class="space-y-4">
+          <div class="flex justify-between text-sm"><span class="text-slate-500">Algorithm</span><span class="font-bold text-slate-900">Isolation Forest</span></div>
+          <div class="flex justify-between text-sm"><span class="text-slate-500">Features</span><span class="font-bold text-slate-900">Velocity + Frequency</span></div>
+          <div class="flex justify-between text-sm"><span class="text-slate-500">Graph Analysis</span><span class="font-bold text-emerald-600">PageRank Active</span></div>
+          <div class="flex justify-between text-sm"><span class="text-slate-500">Receiver Reputation</span><span class="font-bold text-emerald-600">✅ Active</span></div>
+          <div class="flex justify-between text-sm"><span class="text-slate-500">Anomalies Flagged</span><span class="font-bold text-red-600" id="anomalyCount">0</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Risk Formula Breakdown -->
+    <div class="bg-white p-8 rounded-[32px] shadow-sm border border-slate-200">
+      <h3 class="text-lg font-bold text-slate-900 mb-6 flex items-center gap-3">
+        <span class="w-10 h-10 bg-slate-900 text-white rounded-xl flex items-center justify-center">⚡</span>
+        Hybrid Risk Scoring Formula
+      </h3>
+      <div class="bg-slate-50 rounded-2xl p-6 font-mono text-sm text-slate-700 space-y-2">
+        <p class="font-bold text-indigo-600">Final Risk Score = </p>
+        <p class="pl-4">0.35 × <span class="text-blue-600">Random Forest Probability</span></p>
+        <p class="pl-4">+ 0.25 × <span class="text-purple-600">Graph Fraud Score (PageRank)</span></p>
+        <p class="pl-4">+ 0.20 × <span class="text-amber-600">Max(Isolation Forest, Velocity Score)</span></p>
+        <p class="pl-4">+ 0.10 × <span class="text-rose-600">Receiver Reputation Risk</span></p>
+        <p class="pl-4">+ 0.10 × <span class="text-red-600">NLP Scam Message Probability</span></p>
+      </div>
+      <div class="grid grid-cols-3 gap-4 mt-6">
+        <div class="text-center p-4 bg-green-50 rounded-2xl">
+          <p class="text-xs font-bold text-green-600 uppercase tracking-widest">Low Risk</p>
+          <p class="text-2xl font-black text-green-700 mt-1">&lt; 0.30</p>
+          <p class="text-[10px] text-green-500 mt-1">Teller only</p>
+        </div>
+        <div class="text-center p-4 bg-amber-50 rounded-2xl">
+          <p class="text-xs font-bold text-amber-600 uppercase tracking-widest">Medium Risk</p>
+          <p class="text-2xl font-black text-amber-700 mt-1">0.30 — 0.70</p>
+          <p class="text-[10px] text-amber-500 mt-1">Teller + Manager</p>
+        </div>
+        <div class="text-center p-4 bg-red-50 rounded-2xl">
+          <p class="text-xs font-bold text-red-600 uppercase tracking-widest">High Risk</p>
+          <p class="text-2xl font-black text-red-700 mt-1">&gt; 0.70</p>
+          <p class="text-[10px] text-red-500 mt-1">Teller + Manager + Admin</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fraud Probability vs Transaction Amount -->
+    <div class="bg-white p-8 rounded-[32px] shadow-sm border border-slate-200">
+      <h3 class="text-lg font-bold text-slate-900 mb-6 flex items-center gap-3">
+        <span class="w-10 h-10 bg-cyan-100 text-cyan-600 rounded-xl flex items-center justify-center">🎯</span>
+        Fraud Probability vs Transaction Amount
+      </h3>
+      <p class="text-xs text-slate-500 mb-4">Each dot represents a transaction. Color indicates risk level (green = low, amber = medium, red = high).</p>
+      <div id="scatterChart" class="relative" style="min-height: 250px;">
+        <div class="text-slate-400 text-sm italic text-center py-12">Loading scatter data...</div>
+      </div>
+    </div>
+
+    <!-- Suspicious Account List -->
+    <div class="bg-white p-8 rounded-[32px] shadow-sm border border-slate-200">
+      <h3 class="text-lg font-bold text-slate-900 mb-6 flex items-center gap-3">
+        <span class="w-10 h-10 bg-red-100 text-red-600 rounded-xl flex items-center justify-center">🚩</span>
+        Suspicious Account List
+      </h3>
+      <p class="text-xs text-slate-500 mb-4">Accounts flagged by the graph analysis engine based on PageRank and multi-victim patterns.</p>
+      <div class="overflow-hidden border border-slate-100 rounded-2xl">
+        <div class="max-h-[300px] overflow-y-auto custom-scroll">
+          <table class="w-full text-left">
+            <thead class="sticky top-0 bg-slate-50/95 backdrop-blur-sm shadow-sm z-10">
+              <tr>
+                <th class="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">Account ID</th>
+                <th class="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">PageRank</th>
+                <th class="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">Distinct Senders</th>
+                <th class="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">In-Degree</th>
+                <th class="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100" id="suspiciousBody">
+              <tr><td colspan="5" class="px-6 py-12 text-center text-slate-400 italic text-sm">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Blocked Transactions -->
+    <div class="bg-white p-8 rounded-[32px] shadow-sm border border-slate-200">
+      <h3 class="text-lg font-bold text-slate-900 mb-6 flex items-center gap-3">
+        <span class="w-10 h-10 bg-rose-100 text-rose-600 rounded-xl flex items-center justify-center">🛑</span>
+        Blocked / Rejected Transactions
+      </h3>
+      <p class="text-xs text-slate-500 mb-4">Transactions blocked by the AI scam detector or rejected during approval workflow.</p>
+      <div class="overflow-hidden border border-slate-100 rounded-2xl">
+        <div class="max-h-[350px] overflow-y-auto custom-scroll">
+          <table class="w-full text-left">
+            <thead class="sticky top-0 bg-slate-50/95 backdrop-blur-sm shadow-sm z-10">
+              <tr>
+                <th class="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">ID</th>
+                <th class="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">Amount</th>
+                <th class="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">From</th>
+                <th class="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">To</th>
+                <th class="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">Risk</th>
+                <th class="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">Date</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100" id="blockedBody">
+              <tr><td colspan="6" class="px-6 py-12 text-center text-slate-400 italic text-sm">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="/common.js"></script>
+  <script>
+    const auth = getAuth();
+    document.getElementById('navLogout').onclick = () => logout();
+
+    let graphData = { nodes: [], links: [] };
+    let riskPieChart, riskHistogramChart;
+    let allTxs = [];
+
+    async function loadAllData() {
+      try {
+        // Load transactions
+        const txs = await apiGet('/transactions/');
+        allTxs = txs;
+        
+        // KPIs
+        document.getElementById('kpiScans').textContent = txs.length;
+        document.getElementById('kpiBlocked').textContent = txs.filter(t => t.status === 'rejected' || t.risk_level === 'HIGH').length;
+        const avgRisk = txs.length > 0 ? (txs.reduce((s, t) => s + (t.risk_score || 0), 0) / txs.length) : 0;
+        document.getElementById('kpiAvgRisk').textContent = avgRisk.toFixed(3);
+        document.getElementById('anomalyCount').textContent = txs.filter(t => t.risk_level === 'HIGH').length;
+
+        // Risk distribution pie
+        const riskCounts = { LOW: 0, MEDIUM: 0, HIGH: 0 };
+        txs.forEach(t => { if (riskCounts[t.risk_level] !== undefined) riskCounts[t.risk_level]++; });
+
+        if (riskPieChart) riskPieChart.destroy();
+        riskPieChart = new Chart(document.getElementById('riskPieChart'), {
+          type: 'doughnut',
+          data: {
+            labels: ['Low Risk', 'Medium Risk', 'High Risk'],
+            datasets: [{
+              data: [riskCounts.LOW, riskCounts.MEDIUM, riskCounts.HIGH],
+              backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
+              borderWidth: 0,
+              hoverOffset: 8,
+            }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { padding: 20, font: { size: 12, weight: 'bold' } } } } }
+        });
+
+        // Risk score histogram
+        const buckets = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        txs.forEach(t => {
+          const idx = Math.min(Math.floor((t.risk_score || 0) * 10), 9);
+          buckets[idx]++;
+        });
+
+        if (riskHistogramChart) riskHistogramChart.destroy();
+        riskHistogramChart = new Chart(document.getElementById('riskHistogram'), {
+          type: 'bar',
+          data: {
+            labels: ['0.0-0.1', '0.1-0.2', '0.2-0.3', '0.3-0.4', '0.4-0.5', '0.5-0.6', '0.6-0.7', '0.7-0.8', '0.8-0.9', '0.9-1.0'],
+            datasets: [{
+              label: 'Transactions',
+              data: buckets,
+              backgroundColor: buckets.map((_, i) => i < 3 ? '#10b981' : i < 7 ? '#f59e0b' : '#ef4444'),
+              borderRadius: 8,
+              borderSkipped: false,
+            }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } }, x: { grid: { display: false } } },
+            plugins: { legend: { display: false } }
+          }
+        });
+
+        // Scatter chart: Fraud Probability vs Transaction Amount
+        renderScatterChart(document.getElementById('scatterChart'), txs);
+
+        // Blocked transactions table
+        const blocked = txs.filter(t => t.status === 'rejected');
+        const blockedBody = document.getElementById('blockedBody');
+        if (blocked.length === 0) {
+          blockedBody.innerHTML = '<tr><td colspan="6" class="px-6 py-12 text-center text-slate-400 italic text-sm">No blocked transactions found — system is running clean!</td></tr>';
+        } else {
+          blockedBody.innerHTML = blocked.map(t => `
+            <tr class="hover:bg-red-50/30 transition-colors">
+              <td class="px-6 py-4 text-sm font-bold text-slate-700">#${t.id}</td>
+              <td class="px-6 py-4 font-black text-slate-900">₹${Number(t.amount).toLocaleString()}</td>
+              <td class="px-6 py-4 text-sm text-slate-600 max-w-[120px] truncate">${t.from_account}</td>
+              <td class="px-6 py-4 text-sm text-slate-600 max-w-[120px] truncate">${t.to_account}</td>
+              <td class="px-6 py-4"><span class="px-2 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-red-100 text-red-600">${t.risk_level || 'HIGH'}</span></td>
+              <td class="px-6 py-4 text-xs text-slate-500">${t.created_at ? new Date(t.created_at).toLocaleString() : 'N/A'}</td>
+            </tr>
+          `).join('');
+        }
+
+        // Load graph
+        await loadGraph();
+      } catch (e) { console.error('Analytics load error:', e); }
+    }
+
+    async function loadGraph() {
+      try {
+        const data = await apiGet('/scam/graph');
+        graphData = data;
+        document.getElementById('kpiNodes').textContent = data.nodes.length;
+        document.getElementById('kpiEdges').textContent = data.links.length;
+        drawGraph();
+
+        // Suspicious accounts table
+        const suspicious = data.nodes.filter(n => n.color === 'red');
+        const allNodes = data.nodes.sort((a, b) => (b.pagerank || 0) - (a.pagerank || 0));
+        const suspBody = document.getElementById('suspiciousBody');
+        
+        if (allNodes.length === 0) {
+          suspBody.innerHTML = '<tr><td colspan="5" class="px-6 py-12 text-center text-slate-400 italic text-sm">No accounts in graph yet. Submit transactions to build the network.</td></tr>';
+        } else {
+          suspBody.innerHTML = allNodes.slice(0, 20).map(n => {
+            const isSuspicious = n.color === 'red';
+            return `
+              <tr class="hover:bg-slate-50/50 transition-colors ${isSuspicious ? 'bg-red-50/30' : ''}">
+                <td class="px-6 py-4 text-sm font-bold ${isSuspicious ? 'text-red-700' : 'text-slate-700'} max-w-[200px] truncate">${n.id}</td>
+                <td class="px-6 py-4 text-sm font-bold ${isSuspicious ? 'text-red-600' : 'text-slate-600'}">${(n.pagerank * 100).toFixed(1)}%</td>
+                <td class="px-6 py-4 text-sm font-bold text-slate-700">${n.distinct_senders || 0}</td>
+                <td class="px-6 py-4 text-sm text-slate-600">${n.in_degree || 0}</td>
+                <td class="px-6 py-4">
+                  <span class="px-2 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${isSuspicious ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600'}">
+                    ${isSuspicious ? '⚠️ SUSPICIOUS' : '✅ SAFE'}
+                  </span>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      } catch (e) { console.error('Graph load error:', e); }
+    }
+
+    function drawGraph() {
+      const canvas = document.getElementById('graphCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = canvas.parentElement.clientWidth - 48;
+      canvas.height = 400;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (!graphData.nodes.length) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = '14px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('No graph data available. Submit transactions to generate the network.', canvas.width / 2, canvas.height / 2);
+        return;
+      }
+
+      // Simple force-directed layout simulation (static positions)
+      const nodes = graphData.nodes.map((n, i) => ({
+        ...n,
+        x: 80 + (Math.cos(i * 2.39996 + 0.5) * 0.5 + 0.5) * (canvas.width - 160),
+        y: 80 + (Math.sin(i * 1.61803 + 0.3) * 0.5 + 0.5) * (canvas.height - 160),
+        radius: 12 + (n.pagerank || 0) * 100,
+      }));
+
+      const nodeMap = {};
+      nodes.forEach(n => nodeMap[n.id] = n);
+
+      // Draw edges with arrows
+      graphData.links.forEach(link => {
+        const source = nodeMap[link.source];
+        const target = nodeMap[link.target];
+        if (!source || !target) return;
+        ctx.beginPath();
+        ctx.moveTo(source.x, source.y);
+        ctx.lineTo(target.x, target.y);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
+        ctx.lineWidth = 1 + (link.weight || 0) * 0.5;
+        ctx.stroke();
+
+        // Arrow head
+        const angle = Math.atan2(target.y - source.y, target.x - source.x);
+        const arrowLen = 8;
+        const midX = (source.x + target.x) / 2;
+        const midY = (source.y + target.y) / 2;
+        ctx.beginPath();
+        ctx.moveTo(midX, midY);
+        ctx.lineTo(midX - arrowLen * Math.cos(angle - 0.4), midY - arrowLen * Math.sin(angle - 0.4));
+        ctx.moveTo(midX, midY);
+        ctx.lineTo(midX - arrowLen * Math.cos(angle + 0.4), midY - arrowLen * Math.sin(angle + 0.4));
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.6)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      });
+
+      // Draw nodes with glow effect
+      nodes.forEach(n => {
+        const r = Math.min(n.radius, 30);
+        const fillColor = n.color === 'green' ? '#10b981' : n.color === 'red' ? '#ef4444' : '#f59e0b';
+        
+        // Glow for suspicious nodes
+        if (n.color === 'red') {
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, r + 6, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.2)';
+          ctx.fill();
+        }
+
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+        ctx.fillStyle = fillColor;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Label
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '9px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        const label = n.id.length > 12 ? n.id.substring(0, 12) + '...' : n.id;
+        ctx.fillText(label, n.x, n.y + r + 14);
+      });
+    }
+
+    document.getElementById('btnRefreshAll').onclick = () => { loadAllData(); showToast('Data refreshed', 'success'); };
+    window.addEventListener('resize', drawGraph);
+    loadAllData();
+    setInterval(loadAllData, 30000);
+  </script>
+</body>
+</html>
+

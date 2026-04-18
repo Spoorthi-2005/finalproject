@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Create Account - PQBank</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+
+<body>
+  <header class="app-header">
+    <h1>PQBank Security</h1>
+    <nav>
+      <a href="/index.html">Home</a>
+      <a href="/login.html">Login</a>
+    </nav>
+  </header>
+
+  <main class="container" style="max-width: 600px;">
+    <section class="glass-card" style="padding: 3rem;">
+      <div class="tilt-content">
+        <h2 style="text-align: center; margin-bottom: 1rem;">Join the Network</h2>
+        <p style="text-align: center; color: var(--muted); font-size: 0.9rem; margin-bottom: 2rem;">
+          Secure your transactions with post-quantum resilient technology.
+        </p>
+
+        <form id="registerForm" autocomplete="on">
+          <div class="row">
+            <label>Full Name</label>
+            <input type="text" id="full_name" required placeholder="John Doe" />
+          </div>
+          <div class="row">
+            <label>Email Address</label>
+            <input type="email" id="email" required placeholder="john@example.com" />
+          </div>
+          <div class="row">
+            <label>Secure Password</label>
+            <input type="password" id="password" required placeholder="Min 8 characters" />
+          </div>
+          <div class="row">
+            <label>Age</label>
+            <input type="number" id="age" required placeholder="Your age" min="1" max="120" />
+          </div>
+          <div id="guardianHint" style="display:none; padding: 0.75rem 1rem; margin-bottom: 0.5rem; background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 0.5rem; font-size: 0.8rem; color: #C2410C;">
+            🛡️ <strong>Parent Protection Enabled</strong> — Guardian email is required for users aged 25 or below. High-risk transactions will require guardian approval.
+          </div>
+          <div class="row">
+            <label>Guardian Email <span id="guardianReqLabel" style="color:#C2410C; font-weight:600; display:none;">(Required — age ≤ 25)</span></label>
+            <input type="email" id="guardian_email" placeholder="Guardian's email" />
+          </div>
+          <div class="row">
+            <label>Guardian Phone (Optional)</label>
+            <input type="text" id="guardian_phone" placeholder="Guardian's phone" />
+          </div>
+          <div class="row">
+            <label>PQC Public Key (Dilithium) - <span style="font-weight:400; opacity:0.7;">Optional</span></label>
+            <textarea id="public_key" rows="3" placeholder="Paste your Dilithium public key if available"></textarea>
+          </div>
+          <button type="submit" style="width: 100%; margin-top: 1rem;">Create Account</button>
+        </form>
+
+        <p id="msg" class="pre" style="margin-top: 1.5rem; display: none;"></p>
+
+        <div style="margin-top: 2rem; text-align: center; border-top: 1px solid rgba(0,0,0,0.05); padding-top: 1.5rem;">
+          <p style="font-size: 0.9rem; color: var(--muted);">Already have an account? <a href="/login.html"
+              style="color: var(--accent); font-weight: 600;">Sign in</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">© 2025 PQBank Final Year Project</footer>
+
+  <script src="/common.js"></script>
+  <script>
+    (function () {
+      const form = document.getElementById('registerForm');
+      const msg = document.getElementById('msg');
+      const ageInput = document.getElementById('age');
+      const guardianHint = document.getElementById('guardianHint');
+      const guardianReqLabel = document.getElementById('guardianReqLabel');
+      const guardianEmailInput = document.getElementById('guardian_email');
+
+      // Dynamic guardian requirement indicator
+      ageInput.addEventListener('input', () => {
+        const age = parseInt(ageInput.value);
+        if (!isNaN(age) && age <= 25 && age > 0) {
+          guardianHint.style.display = 'block';
+          guardianReqLabel.style.display = 'inline';
+          guardianEmailInput.setAttribute('required', 'required');
+        } else {
+          guardianHint.style.display = 'none';
+          guardianReqLabel.style.display = 'none';
+          guardianEmailInput.removeAttribute('required');
+        }
+      });
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        msg.style.display = 'none';
+        const submitBtn = form.querySelector('button');
+        submitBtn.textContent = 'Creating...';
+        submitBtn.disabled = true;
+
+        const age = parseInt(document.getElementById('age').value) || null;
+        const guardianEmail = document.getElementById('guardian_email').value.trim() || null;
+
+        // Enforce guardian email for young users
+        if (age && age <= 25 && !guardianEmail) {
+          showToast('Guardian email is required for users aged 25 or below', 'error');
+          submitBtn.textContent = 'Create Account';
+          submitBtn.disabled = false;
+          return;
+        }
+
+        const public_key = document.getElementById('public_key').value.trim() || null;
+        if (public_key) {
+          const b64re = /^[A-Za-z0-9+/=\n\r]+$/;
+          if (!b64re.test(public_key)) {
+            showToast('Public key must be valid Base64', 'error');
+            submitBtn.textContent = 'Create Account';
+            submitBtn.disabled = false;
+            return;
+          }
+        }
+
+        try {
+          const body = {
+            email: document.getElementById('email').value.trim(),
+            full_name: document.getElementById('full_name').value.trim(),
+            role: 'sender',
+            password: document.getElementById('password').value,
+            public_key,
+            age: age,
+            guardian_email: guardianEmail,
+            guardian_phone: document.getElementById('guardian_phone').value.trim() || null,
+          };
+          const res = await apiPost('/auth/register', body);
+          showToast('Account created successfully!');
+          msg.textContent = 'Account created. Redirecting...';
+          msg.style.display = 'block';
+          setTimeout(() => location.href = '/login.html', 1500);
+        } catch (err) {
+          showToast(err.message || 'Registration failed', 'error');
+          msg.textContent = (err && err.message) ? err.message : 'Registration failed.';
+          msg.style.display = 'block';
+          submitBtn.textContent = 'Create Account';
+          submitBtn.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+
+</html>>

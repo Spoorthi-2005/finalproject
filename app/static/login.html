@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Secure Access - PQBank Security</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3, h4 { font-family: 'Poppins', sans-serif; }
+        .bg-login-gradient {
+            background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+        }
+        .glass-login {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .input-fintech {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .input-fintech:focus {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: #3B82F6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+            outline: none;
+        }
+        .quick-access-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #94A3B8;
+            transition: all 0.2s;
+        }
+        .quick-access-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #3B82F6;
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-login-gradient min-h-screen flex flex-col justify-center items-center p-6 text-white">
+
+    <div class="mb-12 text-center">
+        <div class="inline-flex items-center space-x-2 bg-blue-600/20 px-4 py-2 rounded-full border border-blue-500/20 mb-4">
+            <span class="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></span>
+            <span class="text-xs font-bold text-blue-400 uppercase tracking-widest">Quantum-Secure Gateway</span>
+        </div>
+        <h1 class="text-3xl font-bold tracking-tight">PQBank <span class="text-blue-500">Security</span></h1>
+    </div>
+
+    <main class="w-full max-w-[480px]">
+        <div class="glass-login p-8 md:p-12 rounded-[32px] shadow-2xl relative overflow-hidden">
+            <!-- Security Icon Header -->
+            <div class="flex justify-center mb-8">
+                <div class="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center text-3xl shadow-lg shadow-blue-500/20">
+                    🔒
+                </div>
+            </div>
+
+            <h2 class="text-2xl font-bold text-center mb-10">Secure Access</h2>
+
+            <!-- Quick Access Links -->
+            <div class="mb-10 space-y-4">
+                <label class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 block text-center">Quick Identity Selection</label>
+                <div class="grid grid-cols-3 gap-3">
+                    <a href="/login.html?role=sender" class="quick-access-btn py-2.5 rounded-xl text-[11px] font-bold text-center">Sender</a>
+                    <a href="/login.html?role=teller" class="quick-access-btn py-2.5 rounded-xl text-[11px] font-bold text-center">Teller</a>
+                    <a href="/login.html?role=manager" class="quick-access-btn py-2.5 rounded-xl text-[11px] font-bold text-center">Manager</a>
+                    <a href="/login.html?role=admin" class="quick-access-btn py-2.5 rounded-xl text-[11px] font-bold text-center">Admin</a>
+                    <a href="/login.html?role=auditor" class="quick-access-btn py-2.5 rounded-xl text-[11px] font-bold text-center">Auditor</a>
+                    <a href="/login.html?role=regulator" class="quick-access-btn py-2.5 rounded-xl text-[11px] font-bold text-center">Regulator</a>
+                </div>
+            </div>
+
+            <form id="loginForm" class="space-y-6">
+                <div class="space-y-2">
+                    <label class="text-xs font-semibold text-slate-400 ml-1">Email Address</label>
+                    <input type="email" id="l_email" required class="input-fintech w-full px-5 py-4 rounded-2xl text-sm" placeholder="name@pqbank.secure" />
+                </div>
+
+                <div class="space-y-2 relative">
+                    <label class="text-xs font-semibold text-slate-400 ml-1">Password</label>
+                    <input type="password" id="l_password" required class="input-fintech w-full px-5 py-4 rounded-2xl text-sm" placeholder="••••••••" />
+                </div>
+
+                <div class="space-y-2">
+                    <label class="text-xs font-semibold text-slate-400 ml-1">Access Role</label>
+                    <div class="relative">
+                        <select id="l_role" required class="input-fintech w-full px-5 py-4 rounded-2xl text-sm appearance-none cursor-pointer">
+                            <option value="sender">Sender</option>
+                            <option value="teller">Teller</option>
+                            <option value="manager">Manager</option>
+                            <option value="auditor">Auditor</option>
+                            <option value="admin">Admin</option>
+                            <option value="regulator">Regulator</option>
+                            <option value="sender">Guardian / Parent</option>
+                        </select>
+                        <div class="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500">▼</div>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-bold transition-all transform hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-blue-500/20 mt-4">
+                    Authenticate
+                </button>
+            </form>
+
+            <div id="loginInfo" class="mt-6 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs hidden leading-relaxed"></div>
+
+            <div class="mt-10 text-center pt-8 border-t border-white/5">
+                <p class="text-sm text-slate-400">
+                    New user? <a href="/register.html" class="text-blue-400 font-bold hover:text-blue-300 transition-colors">Create account</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <footer class="mt-12 text-slate-500 text-[10px] uppercase tracking-widest">
+        &copy; 2026 PQBank Security Layer 7 — Verified
+    </footer>
+
+    <script src="/common.js"></script>
+    <script>
+        (function () {
+            const a = getAuth();
+            if (a) routeToRole(a.role);
+
+            const params = new URLSearchParams(window.location.search);
+            const roleParam = (params.get('role') || '').toLowerCase();
+            const roleEl = document.getElementById('l_role');
+            if (roleParam && roleEl) {
+                const allowed = ['sender', 'teller', 'manager', 'auditor', 'admin', 'regulator'];
+                if (allowed.includes(roleParam)) roleEl.value = roleParam;
+            }
+
+            const loginForm = document.getElementById('loginForm');
+            const loginInfo = document.getElementById('loginInfo');
+
+            loginForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                loginInfo.style.display = 'none';
+                const submitBtn = loginForm.querySelector('button');
+                const originalText = submitBtn.textContent;
+                submitBtn.textContent = 'Verifying Integrity...';
+                submitBtn.disabled = true;
+
+                try {
+                    const data = await apiPost('/auth/login', {
+                        email: document.getElementById('l_email').value,
+                        password: document.getElementById('l_password').value,
+                    });
+                    if (!data || !data.access_token) throw new Error('Authentication failed');
+
+                    const requestedRole = document.getElementById('l_role').value;
+                    if (requestedRole !== data.role) {
+                        showToast(`Role mismatch: Account is ${data.role}`, 'error');
+                        loginInfo.textContent = `Security Policy Alert: Access restricted. Please select identity '${data.role}' to proceed with this credential set.`;
+                        loginInfo.style.display = 'block';
+                        submitBtn.textContent = originalText;
+                        submitBtn.disabled = false;
+                        return;
+                    }
+                    setAuth(data);
+                    showToast('Authentication success. Bridging to workspace...');
+                    setTimeout(() => routeToRole(requestedRole), 800);
+                } catch (err) {
+                    showToast(err.message || 'Access Denied', 'error');
+                    loginInfo.textContent = 'Access Control Error: ' + (err.message || "Invalid authentication parameters.");
+                    loginInfo.style.display = 'block';
+                    submitBtn.textContent = originalText;
+                    submitBtn.disabled = false;
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

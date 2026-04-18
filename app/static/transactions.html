@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PQBank - Transactions</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <h1>Transactions</h1>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/transactions.html" class="active">Transactions</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="card grid-2" id="transactions">
+      <div>
+        <h2>Create Transaction</h2>
+        <form id="txForm">
+          <div class="row"><label>Amount</label><input type="number" id="t_amount" step="0.01" required /></div>
+          <div class="row"><label>From</label><input type="text" id="t_from" required /></div>
+          <div class="row"><label>To</label><input type="text" id="t_to" required /></div>
+          <div class="row"><label>Description</label><input type="text" id="t_desc" /></div>
+          <button type="submit">Create</button>
+        </form>
+      </div>
+      <div>
+        <h2>Transactions</h2>
+        <button id="refreshTx">Refresh</button>
+        <div id="txTable" class="table"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">© 2025 PQBank Security</footer>
+  <script src="/script.js"></script>
+</body>
+</html>

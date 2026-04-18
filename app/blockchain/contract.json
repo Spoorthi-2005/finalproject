@@ -1,0 +1,494 @@
+{
+  "address": "0xaf179248e12321AB468aF38a53D93e683fbB00fc",
+  "abi": [
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "sender",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "value",
+          "type": "uint256"
+        }
+      ],
+      "name": "Confirm",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "id",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "txId",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "string",
+          "name": "action",
+          "type": "string"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "actorId",
+          "type": "uint256"
+        }
+      ],
+      "name": "LogAppended",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "txId",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "actorId",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "string",
+          "name": "signatureHash",
+          "type": "string"
+        }
+      ],
+      "name": "SignedByAdmin",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "txId",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "actorId",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "string",
+          "name": "signatureHash",
+          "type": "string"
+        }
+      ],
+      "name": "SignedByManager",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "txId",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "actorId",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "string",
+          "name": "signatureHash",
+          "type": "string"
+        }
+      ],
+      "name": "SignedByTeller",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "txId",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "string",
+          "name": "finalHash",
+          "type": "string"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "signatureCount",
+          "type": "uint256"
+        }
+      ],
+      "name": "TransactionApproved",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "txId",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "sender",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "string",
+          "name": "payloadHash",
+          "type": "string"
+        }
+      ],
+      "name": "TransactionInitiated",
+      "type": "event"
+    },
+    {
+      "stateMutability": "payable",
+      "type": "fallback"
+    },
+    {
+      "inputs": [],
+      "name": "MAX_TIME_SKEW",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "_txId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "string",
+          "name": "_action",
+          "type": "string"
+        },
+        {
+          "internalType": "uint256",
+          "name": "_actorId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "string",
+          "name": "_payloadHash",
+          "type": "string"
+        },
+        {
+          "internalType": "string",
+          "name": "_prevHash",
+          "type": "string"
+        },
+        {
+          "internalType": "string",
+          "name": "_currHash",
+          "type": "string"
+        },
+        {
+          "internalType": "uint256",
+          "name": "_nonce",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "_clientTimestamp",
+          "type": "uint256"
+        }
+      ],
+      "name": "appendLog",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "index",
+          "type": "uint256"
+        }
+      ],
+      "name": "getLog",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "uint256",
+              "name": "id",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "txId",
+              "type": "uint256"
+            },
+            {
+              "internalType": "string",
+              "name": "action",
+              "type": "string"
+            },
+            {
+              "internalType": "uint256",
+              "name": "actorId",
+              "type": "uint256"
+            },
+            {
+              "internalType": "string",
+              "name": "payloadHash",
+              "type": "string"
+            },
+            {
+              "internalType": "string",
+              "name": "prevHash",
+              "type": "string"
+            },
+            {
+              "internalType": "string",
+              "name": "currHash",
+              "type": "string"
+            },
+            {
+              "internalType": "uint256",
+              "name": "nonce",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "clientTimestamp",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "timestamp",
+              "type": "uint256"
+            }
+          ],
+          "internalType": "struct AuditLedger.LogEntry",
+          "name": "",
+          "type": "tuple"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "_txId",
+          "type": "uint256"
+        }
+      ],
+      "name": "getLogsByTx",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "uint256",
+              "name": "id",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "txId",
+              "type": "uint256"
+            },
+            {
+              "internalType": "string",
+              "name": "action",
+              "type": "string"
+            },
+            {
+              "internalType": "uint256",
+              "name": "actorId",
+              "type": "uint256"
+            },
+            {
+              "internalType": "string",
+              "name": "payloadHash",
+              "type": "string"
+            },
+            {
+              "internalType": "string",
+              "name": "prevHash",
+              "type": "string"
+            },
+            {
+              "internalType": "string",
+              "name": "currHash",
+              "type": "string"
+            },
+            {
+              "internalType": "uint256",
+              "name": "nonce",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "clientTimestamp",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "timestamp",
+              "type": "uint256"
+            }
+          ],
+          "internalType": "struct AuditLedger.LogEntry[]",
+          "name": "",
+          "type": "tuple[]"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "name": "lastNonce",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "name": "logs",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "id",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "txId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "string",
+          "name": "action",
+          "type": "string"
+        },
+        {
+          "internalType": "uint256",
+          "name": "actorId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "string",
+          "name": "payloadHash",
+          "type": "string"
+        },
+        {
+          "internalType": "string",
+          "name": "prevHash",
+          "type": "string"
+        },
+        {
+          "internalType": "string",
+          "name": "currHash",
+          "type": "string"
+        },
+        {
+          "internalType": "uint256",
+          "name": "nonce",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "clientTimestamp",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "timestamp",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "total",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "stateMutability": "payable",
+      "type": "receive"
+    }
+  ],
+  "bytecode": "0x6080806040523461001657610e67908161001c8239f35b600080fdfe6080806040526004361015610028575b5036156100205761001e610e03565b005b61001e610e03565b60003560e01c9081632ddbd13a14610a1a575080633206b2c6146109d7578063349c16cf146108925780638cf42c34146101ce5780638e339352146101b1578063c0fd43b4146101735763e79899bd14610082573861000f565b3461016e57602036600319011261016e5760043560005481101561016e576100ab602091610b9f565b5080549060018101546100c060028301610c27565b91610158600382015461014a6100d860048501610c27565b9161013c6100e860058701610c27565b916100f560068801610c27565b9461012960078901549a600960088b01549a01549a6040519e8f9e8f908152015260408d61014091829101528d0190610a35565b9160608c01528a820360808c0152610a35565b9088820360a08a0152610a35565b9086820360c0880152610a35565b9260e08501526101008401526101208301520390f35b600080fd5b3461016e57602036600319011261016e576004356001600160a01b0381169081900361016e5760005260026020526020604060002054604051908152f35b3461016e57600036600319011261016e5760206040516102588152f35b3461016e576101008060031936011261016e5760243567ffffffffffffffff811161016e57610201903690600401610b48565b9060643567ffffffffffffffff811161016e57610222903690600401610b48565b9060843567ffffffffffffffff811161016e57610243903690600401610b48565b9060a43567ffffffffffffffff811161016e57610264903690600401610b48565b9033600052600260205260c4359384604060002055600054946040519361028a85610b09565b8685526020850195600435875260408601938985526044356060880152608087015260a086015260c085015260e084015260e4358284015242610120840152600160401b85101561052d57600185016000556102e585610b9f565b94909461087c57835185555160018501555180519067ffffffffffffffff821161052d5781906103186002870154610bed565b601f8111610829575b50602090601f83116001146107b7576000926107ac575b50508160011b916000199060031b1c19161760028401555b60608201516003840155608082015180519067ffffffffffffffff821161052d5781906103806004870154610bed565b601f8111610759575b50602090601f83116001146106e7576000926106dc575b50508160011b916000199060031b1c19161760048401555b60a082015180519067ffffffffffffffff821161052d5781906103de6005870154610bed565b601f8111610689575b50602090601f83116001146106175760009261060c575b50508160011b916000199060031b1c19161760058401555b60c082015180519067ffffffffffffffff821161052d5761043a6006860154610bed565b601f81116105c5575b50602090601f831160011461054e579180610120949260099694600092610543575b50508160011b916000199060031b1c19161760068601555b60e082015160078601558101516008850155015191015560043560005260016020526040600020918254600160401b81101561052d576104c68160209560018694018155610ccd565b819291549060031b600019811b9283911b16911916179055817f69ce2ddd93fcc521b72d87ca8c29c6f1f75b69994f475df8e9eb5ecf222f09c561051560405193604085526040850190610a35565b926044358682015280600435940390a3604051908152f35b634e487b7160e01b600052604160045260246000fd5b015190508980610465565b906006860160005260206000209160005b601f19851681106105ad57509261012094926001926009979583601f19811610610594575b505050811b01600686015561047d565b015160001960f88460031b161c19169055898080610584565b9192602060018192868501518155019401920161055f565b600686016000526020600020601f840160051c810160208510610605575b601f830160051c820181106105f9575050610443565b600081556001016105e3565b50806105e3565b0151905087806103fe565b9250600586016000526020600020906000935b601f198416851061066e576001945083601f19811610610655575b505050811b016005840155610416565b015160001960f88460031b161c19169055878080610645565b8181015183556020948501946001909301929091019061062a565b909150600586016000526020600020601f840160051c8101602085106106d5575b90849392915b601f830160051c820181106106c65750506103e7565b600081558594506001016106b0565b50806106aa565b0151905087806103a0565b9250600486016000526020600020906000935b601f198416851061073e576001945083601f19811610610725575b505050811b0160048401556103b8565b015160001960f88460031b161c19169055878080610715565b818101518355602094850194600190930192909101906106fa565b909150600486016000526020600020601f840160051c8101602085106107a5575b90849392915b601f830160051c82018110610796575050610389565b60008155859450600101610780565b508061077a565b015190508780610338565b9250600286016000526020600020906000935b601f198416851061080e576001945083601f198116106107f5575b505050811b016002840155610350565b015160001960f88460031b161c191690558780806107e5565b818101518355602094850194600190930192909101906107ca565b909150600286016000526020600020601f840160051c810160208510610875575b90849392915b601f830160051c82018110610866575050610321565b60008155859450600101610850565b508061084a565b634e487b7160e01b600052600060045260246000fd5b3461016e5760208060031936011261016e5760043560005260019081815260406000209182546108c181610dd7565b936108cf6040519586610b26565b818552601f196108de83610dd7565b0160005b8181106109bb57505060005b8281106109575750505060405191808301818452845180915260408401918060408360051b8701019601926000905b83821061092a5786880387f35b90919293948380610946839a603f198b82030186528951610a75565b99970195949391909101910161091d565b61097c61097661096a8385999799610ccd565b90549060031b1c610b9f565b50610d4b565b6109868286610def565b526109918185610def565b5060001981146109a55785019492946108ee565b634e487b7160e01b600052601160045260246000fd5b85906109c8979597610cfb565b828288010152019593956108e2565b3461016e57602036600319011261016e576109f0610cfb565b50610a16610a02610976600435610b9f565b604051918291602083526020830190610a75565b0390f35b3461016e57600036600319011261016e576020906000548152f35b919082519283825260005b848110610a61575050826000602080949584010152601f8019910116010190565b602081830181015184830182015201610a40565b908151815260208201516020820152610ae6610ad4610ac2610aa66040860151610140806040880152860190610a35565b6060860151606086015260808601518582036080870152610a35565b60a085015184820360a0860152610a35565b60c084015183820360c0850152610a35565b9160e081015160e083015261010080820151908301526101208091015191015290565b610140810190811067ffffffffffffffff82111761052d57604052565b90601f8019910116810190811067ffffffffffffffff82111761052d57604052565b81601f8201121561016e5780359067ffffffffffffffff821161052d5760405192610b7d601f8401601f191660200185610b26565b8284526020838301011161016e57816000926020809301838601378301015290565b906000918254811015610bd957600a90838052027f290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e563019190565b634e487b7160e01b83526032600452602483fd5b90600182811c92168015610c1d575b6020831014610c0757565b634e487b7160e01b600052602260045260246000fd5b91607f1691610bfc565b9060405191826000825492610c3b84610bed565b908184526001948581169081600014610caa5750600114610c67575b5050610c6592500383610b26565b565b9093915060005260209081600020936000915b818310610c92575050610c6593508201013880610c57565b85548884018501529485019487945091830191610c7a565b915050610c6594506020925060ff191682840152151560051b8201013880610c57565b8054821015610ce55760005260206000200190600090565b634e487b7160e01b600052603260045260246000fd5b60405190610d0882610b09565b816101206000918281528260208201526060604082015282606082015260606080820152606060a0820152606060c08201528260e0820152826101008201520152565b90604051610d5881610b09565b610120600982948054845260018101546020850152610d7960028201610c27565b604085015260038101546060850152610d9460048201610c27565b6080850152610da560058201610c27565b60a0850152610db660068201610c27565b60c0850152600781015460e085015260088101546101008501520154910152565b67ffffffffffffffff811161052d5760051b60200190565b8051821015610ce55760209160051b010190565b6040513481527fbde73c39e691e6143456e01935275fd9f654dacca25911f03ab0d587644377eb60203392a256fea26469706673582212209c23ddfa7e5823ce84fd15c0befb021b9c9a296f142301b0a0bc86a05f18f0cf64736f6c63430008110033"
+}

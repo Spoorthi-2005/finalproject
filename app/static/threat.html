@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PQBank - Quantum Threat Simulator</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<header class="app-header" style="display:flex; align-items:center; justify-content:space-between; padding:12px 16px;">
+  <h1 style="margin:0;">Quantum Threat Simulator</h1>
+  <nav style="display:flex; gap:12px;">
+    <a href="/">Home</a>
+    <a href="/transactions.html">Transactions</a>
+    <a href="/approvals.html">Approvals</a>
+    <a href="/regulator.html">Regulator</a>
+  </nav>
+</header>
+
+<main class="container">
+  <section class="card">
+    <h2>Choose Approved Transaction</h2>
+    <div class="row"><label>Transaction ID</label><input type="number" id="txid" placeholder="Enter approved tx id" /></div>
+    <button id="btnCheck" class="secondary">Load & Verify Approval</button>
+    <p id="status" class="pre" style="margin-top:8px;"></p>
+    <ul id="auditView" class="list" style="margin-top:8px;"></ul>
+  </section>
+
+  <section class="card grid-2">
+    <div>
+      <h2>Quantum Attack (RSA/ECC)</h2>
+      <div class="row"><label>Shor parameter n</label><input type="number" id="shor_n" value="15" min="2" max="10000" /></div>
+      <button id="btnRunShor">Run Shor Demo</button>
+      <pre id="shorOut" class="pre" style="margin-top:8px;"></pre>
+    </div>
+    <div>
+      <h2>Dilithium Resistance</h2>
+      <p class="pre" id="pqIntro">This shows why PQC (CRYSTALS‑Dilithium) signatures used by Teller/Manager remain secure against quantum attacks that break RSA/ECC. The app verifies signatures server‑side when recorded; here we confirm the selected transaction is fully approved and anchored on‑chain.</p>
+      <button id="btnConfirmChain" class="secondary">Confirm On-Chain Address</button>
+      <pre id="chainInfo" class="pre" style="margin-top:8px;"></pre>
+    </div>
+  </section>
+</main>
+
+<footer class="app-footer">© 2025 PQBank</footer>
+<script src="/script.js"></script>
+<script>
+  const statusEl = document.getElementById('status');
+  const auditView = document.getElementById('auditView');
+  const byId = (id) => document.getElementById(id);
+
+  async function loadAudit(txid) {
+    const rows = await apiGet(`/audit/${txid}`);
+    auditView.innerHTML = '';
+    rows.forEach(r => {
+      const li = document.createElement('li');
+      li.innerHTML = `<div><strong>${r.action}</strong> at ${new Date(r.created_at).toLocaleString()}</div>
+        <div>prev=${r.prev_hash.slice(0,12)}..., curr=${r.curr_hash.slice(0,12)}..., payload=${r.payload_hash.slice(0,12)}...</div>`;
+      auditView.appendChild(li);
+    });
+    const approved = rows.some(r => (r.action||'').toLowerCase() === 'approved');
+    statusEl.textContent = approved ? 'Transaction is APPROVED by authorized signers. You may run the quantum simulator.' : 'This transaction is not approved yet. Please obtain required signatures first.';
+    statusEl.style.color = approved ? '#4caf50' : '#f44336';
+    return approved;
+  }
+
+  document.getElementById('btnCheck').addEventListener('click', async () => {
+    try {
+      const txid = parseInt(byId('txid').value, 10);
+      if (!txid) { alert('Enter a transaction id'); return; }
+      await loadAudit(txid);
+    } catch (e) { statusEl.textContent = 'Error: ' + e.message; statusEl.style.color = '#f44336'; }
+  });
+
+  document.getElementById('btnRunShor').addEventListener('click', async () => {
+    try {
+      const txid = parseInt(byId('txid').value, 10);
+      if (!txid) { alert('Enter a transaction id and verify approval first'); return; }
+      const ok = await loadAudit(txid);
+      if (!ok) { return; }
+      const n = parseInt(byId('shor_n').value, 10);
+      const out = await apiGet(`/quantum/shor?n=${encodeURIComponent(n)}`);
+      byId('shorOut').textContent = JSON.stringify(out, null, 2);
+    } catch (e) { byId('shorOut').textContent = 'Error: ' + e.message; }
+  });
+
+  document.getElementById('btnConfirmChain').addEventListener('click', async () => {
+    try {
+      const info = await apiGet('/blockchain/info');
+      const meta = await apiGet('/blockchain/meta').catch(() => ({}));
+      byId('chainInfo').textContent = JSON.stringify({ info, meta }, null, 2);
+    } catch (e) { byId('chainInfo').textContent = 'Error: ' + e.message; }
+  });
+</script>
+</body>
+</html>

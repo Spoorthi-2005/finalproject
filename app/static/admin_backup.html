@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin Dashboard – PQBank</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+</head>
+
+<body>
+  <header class="app-header">
+    <h1>PQBank Admin</h1>
+    <nav>
+      <a href="/index.html">Home</a>
+      <a href="/sender.html">Sender</a>
+      <a href="/teller.html">Teller</a>
+      <a href="/manager.html">Manager</a>
+      <a href="/admin.html" class="active">Admin</a>
+      <a href="/auditor.html">Auditor</a>
+      <a href="/regulator.html">Regulator</a>
+      <a href="#" id="navLogout">Logout</a>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <!-- STATS -->
+    <div class="stat-grid">
+      <div class="glass-card stat-card">
+        <div class="stat-label">Total Users</div>
+        <div class="stat-val" id="statUsers">—</div>
+      </div>
+      <div class="glass-card stat-card">
+        <div class="stat-val" id="statTx">—</div>
+        <div class="stat-label">Total Transactions</div>
+        <div id="statTxStatus" style="font-size:11px;color:var(--muted);margin-top:4px;"></div>
+      </div>
+      <div class="glass-card stat-card">
+        <div class="stat-val" id="statPending" style="color:var(--warning);">—</div>
+        <div class="stat-label">Pending (HIGH Risk)</div>
+      </div>
+      <div class="glass-card stat-card">
+        <div class="stat-val" style="color:var(--accent);font-size:1.3rem;">ACTIVE</div>
+        <div class="stat-label">ML Engine · Random Forest</div>
+      </div>
+    </div>
+
+    <!-- SIGNATURE WORKFLOW -->
+    <section class="glass-card" style="margin-bottom:1.5rem;">
+      <div style="display:flex; gap:24px;">
+        <div style="flex:1;">
+          <h2>Signature Workflow</h2>
+          <form id="signForm" style="margin-top:16px;">
+            <div class="row"><label>TX ID</label><input type="number" id="s_txid" required readonly /></div>
+            <div class="row"><label>Amount</label><input type="text" id="s_amt_display" readonly /></div>
+            <div class="row"><label>Sig (B64)</label><textarea id="s_sig" rows="2"
+                placeholder="Generate signature..."></textarea></div>
+            <input type="hidden" id="s_signer" />
+            <input type="hidden" id="s_ts" />
+            <p class="pre" id="s_msg" style="display:none;"></p>
+
+            <div style="display:flex; flex-direction:column; gap:10px; margin-top:20px;">
+              <button type="button" id="btnSim" class="secondary">1. Generate Signature</button>
+              <button type="submit" id="btnSubmitSig" style="display:none; width:100%; background:var(--accent);">2. Submit
+                Signature</button>
+            </div>
+          </form>
+        </div>
+        <div style="width:300px; border-left:1px solid rgba(0,0,0,0.1); padding-left:24px;">
+          <h2>Quick Insights</h2>
+          <div class="pre" id="riskInsight" style="font-size:12px; height:100%;">
+            Select a transaction to see AI risk assessment.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HIGH RISK APPROVAL QUEUE -->
+    <section class="glass-card" style="margin-bottom:1.5rem;">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem;">
+        <div>
+          <h2 style="margin:0;">⚠️ High-Risk Approval Queue</h2>
+          <p style="margin:4px 0 0; font-size:13px; color:var(--muted);">
+            Pending HIGH-risk transactions awaiting your (Admin) 3rd signature.
+          </p>
+        </div>
+        <button id="btnRefreshQueue" class="secondary">Refresh</button>
+      </div>
+      <div id="highRiskTable" class="table"></div>
+    </section>
+
+    <!-- BLOCKCHAIN STORAGE -->
+    <section class="glass-card" style="margin-bottom:1.5rem;">
+      <h2 style="margin-top:0;">🔗 Blockchain Storage</h2>
+      <div class="grid-2">
+        <div>
+          <div class="row">
+            <label>Transaction ID</label>
+            <input type="number" id="bc_txid" placeholder="Enter approved transaction ID" />
+          </div>
+          <button id="btnCheckBlockchain" class="secondary">Check Status</button>
+          <div id="blockchainStatus" style="margin-top:0.5rem; font-size:13px; color:var(--muted);"></div>
+        </div>
+        <div>
+          <button id="btnStoreBlockchain" style="width:100%; margin-top:1.5rem;" disabled>
+            🚀 Store on Blockchain (MetaMask)
+          </button>
+          <div id="blockchainResult" style="margin-top:0.5rem; font-size:13px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- USER PROVISIONING + AUDIT TIMELINE -->
+    <div class="grid-2" style="margin-bottom:1.5rem;">
+      <div class="glass-card">
+        <h2 style="margin-top:0;">Provision Internal User</h2>
+        <form id="userForm" style="margin-top:1rem;">
+          <div class="row"><label>Full Name</label><input type="text" id="u_name" required /></div>
+          <div class="row"><label>Email</label><input type="email" id="u_email" required /></div>
+          <div class="row"><label>Password</label><input type="password" id="u_password" required /></div>
+          <div class="row">
+            <label>Role</label>
+            <select id="u_role">
+              <option value="teller">Teller</option>
+              <option value="manager">Manager</option>
+              <option value="auditor">Auditor</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <button type="submit" style="width:100%;margin-top:0.5rem;">Create User</button>
+        </form>
+      </div>
+
+      <div class="glass-card">
+        <h2 style="margin-top:0;">
+          <span class="live-indicator"></span>
+          Recent Activity
+        </h2>
+        <div id="auditTimeline" style="max-height:300px; overflow-y:auto; margin-top:1rem;"></div>
+      </div>
+    </div>
+
+    <!-- ML INTELLIGENCE -->
+    <section class="glass-card" style="margin-bottom:1.5rem;">
+      <h2 style="margin-top:0;">ML Security Intelligence</h2>
+      <div class="grid-2">
+        <div>
+          <div class="section-title">Risk Distribution</div>
+          <div id="graphRisk"></div>
+        </div>
+        <div>
+          <div class="section-title">Feature Importance</div>
+          <div id="graphFeat"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAFF DIRECTORY -->
+    <section class="glass-card" style="margin-bottom:1.5rem;">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem;">
+        <h2 style="margin:0;">Staff Directory</h2>
+        <button id="btnViewUsers" class="secondary">Load Users</button>
+      </div>
+      <div id="usersTable" class="table"></div>
+    </section>
+
+    <!-- GLOBAL LEDGER -->
+    <section class="glass-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem;">
+        <h2 style="margin:0;">Global Transaction Ledger</h2>
+        <button id="btnRefreshHistory" class="secondary">Refresh</button>
+      </div>
+      <div class="row">
+        <input type="text" id="txSearch" placeholder="Search by Account, ID, Status, Risk…" />
+      </div>
+      <div id="historyTable" class="table"></div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer"> 2025 PQBank Final Year Project</footer>
+
+  <script src="/common.js"></script>
+  <script>
+    const auth = requireRole('admin');
+    document.getElementById('navLogout').onclick = (e) => { e.preventDefault(); logout(); };
+    document.getElementById('s_signer').value = auth.user_id;
+
+    let allTxs = [];
+
+    // ── Approval policy (mirrors backend) ──
+    // LOW  <₹10,000        → Teller only       (1 sig)
+    // MED  ₹10k–₹1,49,999  → Teller+Manager    (2 sigs)
+    // HIGH ≥₹1,50,000      → Teller+Mgr+Admin  (3 sigs)
+
+    function riskBadge(level) {
+      const cls = { LOW: 'badge-low', MEDIUM: 'badge-medium', HIGH: 'badge-high' };
+      return `<span class="badge ${cls[level] || ''}">${level}</span>`;
+    }
+
+    function statusBadge(s) {
+      const cls = { approved: 'badge-approved', pending: 'badge-pending', rejected: 'badge-rejected' };
+      return `<span class="badge ${cls[s] || ''}">${s.toUpperCase()}</span>`;
+    }
+
+    async function loadData() {
+      try {
+        const health = await apiGet('/dashboards/system/health');
+        document.getElementById('statUsers').textContent = health.users;
+        document.getElementById('statTx').textContent = health.transactions.total;
+        document.getElementById('statTxStatus').textContent =
+          `${health.transactions.approved} Approved / ${health.transactions.pending} Pending`;
+      } catch (e) { console.warn('Health load failed', e); }
+
+      try {
+        allTxs = await apiGet('/transactions/');
+        renderHistory(allTxs);
+        renderTimeline(allTxs);
+
+        // ML charts
+        const counts = { LOW: 0, MEDIUM: 0, HIGH: 0 };
+        allTxs.forEach(t => { if (counts[t.risk_level] !== undefined) counts[t.risk_level]++; });
+        renderRiskChart(document.getElementById('graphRisk'), counts);
+
+        const featData = await apiGet('/transactions/metrics/feature-importance').catch(() => null);
+        if (featData && featData.features && featData.features.length) {
+          renderFeatureChart(document.getElementById('graphFeat'), featData.features);
+        } else {
+          document.getElementById('graphFeat').innerHTML =
+            '<p style="color:var(--muted);font-size:13px;padding:8px;">Feature data not available — train the ML model first.</p>';
+        }
+      } catch (e) { console.error('Transaction load failed', e); }
+
+      await loadHighRiskQueue();
+    }
+
+    async function loadHighRiskQueue() {
+      try {
+        const pending = await apiGet('/transactions/pending/admin');
+        const div = document.getElementById('highRiskTable');
+        document.getElementById('statPending').textContent = pending.length;
+
+        if (!pending.length) {
+          div.innerHTML = '<p style="padding:1rem; color:var(--muted); font-size:13px;">✅ No HIGH-risk transactions awaiting your approval.</p>';
+          return;
+        }
+
+        let html = `<table>
+          <thead><tr>
+            <th>ID</th><th>Amount</th><th>Sender</th><th>Receiver</th>
+            <th>Risk Score</th><th>Signatures</th><th>Date</th><th>Action</th>
+          </tr></thead><tbody>`;
+
+        pending.forEach(t => {
+          html += `<tr data-id="${t.id}" data-amt="${t.amount}" data-from="${t.from_account}" data-to="${t.to_account}" data-desc="${t.description || ''}" data-risk="${t.risk_level}" data-score="${t.risk_score}" style="cursor:pointer;">
+            <td>#${t.id}</td>
+            <td><strong>${formatCurrency(t.amount)}</strong></td>
+            <td>${t.from_account}</td>
+            <td>${t.to_account}</td>
+            <td>${riskBadge(t.risk_level)} <span style="color:var(--muted);font-size:11px;">(${(t.risk_score || 0).toFixed(3)})</span></td>
+            <td><span style="color:var(--warning)">${t.required_signatures} total required (${t.required_signatures - 2} remaining)</span></td>
+            <td style="font-size:11px;">${formatDate(t.created_at)}</td>
+            <td><button onclick="signTx(${t.id})" style="padding:6px 14px;font-size:12px;">Sign ✍️</button></td>
+          </tr>`;
+        });
+
+        html += '</tbody></table>';
+        div.innerHTML = html;
+
+        // Add click handlers for transaction selection
+        div.querySelectorAll('tr[data-id]').forEach(tr => {
+          tr.addEventListener('click', (e) => {
+            // Don't trigger if clicking on the Sign button
+            if (e.target.tagName === 'BUTTON') return;
+            const d = tr.dataset;
+            document.getElementById('s_txid').value = d.id;
+            document.getElementById('s_amt_display').value = formatCurrency(d.amt);
+            updateMsg(d);
+            updateRiskInsight(d);
+          });
+        });
+      } catch (e) {
+        document.getElementById('highRiskTable').innerHTML =
+          `<p style="padding:1rem; color:var(--danger); font-size:13px;">Error loading queue: ${e.message}</p>`;
+      }
+    }
+
+    async function signTx(txId) {
+      if (!confirm(`Sign transaction #${txId} as Admin?\n\nThis is the 3rd and final approval for a HIGH-risk transaction.`)) return;
+      try {
+        const payload = {
+          signer_id: auth.user_id,
+          signature: await sha256Base64(`admin|tx${txId}|${Date.now()}`),
+          timestamp: new Date().toISOString()
+        };
+        const res = await apiPost(`/transactions/${txId}/sign`, payload);
+        showToast(`Transaction #${txId}: ${res.message}`);
+        await loadData();
+        // Auto-check blockchain readiness after admin signature
+        if (res.transaction_status === 'approved') {
+          checkBlockchainReady(txId);
+        }
+      } catch (err) {
+        showToast(`Error: ${err.message}`, 'error');
+      }
+    }
+
+    async function executeBlockchainStore(payload) {
+      if (!window.ethereum) return alert('Install MetaMask');
+      try {
+        const provider = new ethers.providers.Web3Provider(window.ethereum);
+        await provider.send("eth_requestAccounts", []);
+        const signer = provider.getSigner();
+        const meta = await apiGet('/blockchain/meta');
+        const contract = new ethers.Contract(meta.address, meta.abi, signer);
+        const tx = await contract.appendLog(payload.tx_id, payload.action, 0, payload.payload_hash, payload.prev_hash, payload.curr_hash);
+        return tx.hash;
+      } catch (e) { throw e; }
+    }
+
+    async function checkBlockchainReady(txid) {
+      const btn = document.getElementById('btnStoreBlockchain');
+      const status = document.getElementById('blockchainStatus');
+      const result = document.getElementById('blockchainResult');
+      
+      try {
+        const rows = await apiGet('/transactions/');
+        const tx = rows.find(t => t.id == txid);
+        if (tx && tx.status === 'approved') {
+          status.textContent = ' APPROVED - Ready for MetaMask';
+          status.style.color = 'var(--success)';
+          btn.disabled = false;
+          btn.style.background = 'var(--success)';
+          btn.onclick = async () => {
+            try {
+              btn.disabled = true;
+              btn.textContent = ' Processing...';
+              const payload = await apiGet(`/transactions/${txid}/blockchain-payload`);
+              const hash = await executeBlockchainStore(payload);
+              if (hash) {
+                showToast('Transaction stored on blockchain!');
+                result.textContent = ` TX Hash: ${hash}`;
+                result.style.color = 'var(--success)';
+                status.textContent = ' Stored On-Chain';
+                btn.textContent = ' Stored on Blockchain';
+                btn.disabled = true;
+              }
+            } catch (e) { 
+              showToast(e.message, 'error'); 
+              btn.disabled = false;
+              btn.textContent = ' Store on Blockchain (MetaMask)';
+            }
+          };
+        } else {
+          status.textContent = ' Transaction not approved or incomplete signatures';
+          status.style.color = 'var(--danger)';
+          btn.disabled = true;
+          btn.style.background = '';
+          btn.onclick = () => showToast('Transaction must be fully approved first', 'error');
+        }
+      } catch (e) { 
+        status.textContent = 'Error checking transaction status';
+        status.style.color = 'var(--danger)';
+      }
+    }
+
+    function renderTimeline(txs) {
+      const container = document.getElementById('auditTimeline');
+      container.innerHTML = '';
+      txs.slice(0, 10).forEach(tx => {
+        const item = document.createElement('div');
+        item.className = 'timeline-item';
+        const sColor = tx.status === 'approved' ? 'var(--success)' :
+          tx.status === 'rejected' ? 'var(--danger)' : 'var(--warning)';
+        item.innerHTML = `
+          <div style="font-size:11px;color:var(--muted)">${formatDate(tx.created_at)}</div>
+          <div style="font-weight:600;margin:2px 0;font-size:13px;">${tx.description || 'Transfer'}</div>
+          <div style="font-size:12px;">${formatCurrency(tx.amount)} · 
+            ${riskBadge(tx.risk_level)} · 
+            <span style="color:${sColor};font-weight:600">${tx.status.toUpperCase()}</span>
+          </div>`;
+        container.appendChild(item);
+      });
+      if (!txs.length) container.innerHTML = '<p style="color:var(--muted);font-size:13px;">No transactions yet.</p>';
+    }
+
+    function renderHistory(txs) {
+      const search = (document.getElementById('txSearch').value || '').toLowerCase();
+      const filtered = search
+        ? txs.filter(t => [t.id + '', t.from_account, t.to_account, t.status, t.risk_level]
+          .some(v => v.toLowerCase().includes(search)))
+        : txs;
+
+      const div = document.getElementById('historyTable');
+      if (!filtered.length) {
+        div.innerHTML = '<p style="padding:1rem;color:var(--muted);">No transactions found.</p>';
+        return;
+      }
+
+      let html = `<table><thead><tr>
+        <th>ID</th><th>Amount</th><th>Sender</th><th>Receiver</th>
+        <th>Risk</th><th>Status</th><th>Sigs Required</th><th>Date</th>
+      </tr></thead><tbody>`;
+
+      filtered.forEach(t => {
+        html += `<tr>
+          <td>#${t.id}</td>
+          <td><strong>${formatCurrency(t.amount)}</strong></td>
+          <td>${t.from_account}</td>
+          <td>${t.to_account}</td>
+          <td>${riskBadge(t.risk_level)}</td>
+          <td>${statusBadge(t.status)}</td>
+          <td>${t.required_signatures}</td>
+          <td style="font-size:11px;">${formatDate(t.created_at)}</td>
+        </tr>`;
+      });
+
+      html += '</tbody></table>';
+      div.innerHTML = html;
+    }
+
+    function updateMsg(d) {
+      const ts = new Date().toISOString();
+      document.getElementById('s_ts').value = ts;
+      const msg = `tx_id=${d.id}|amount=${d.amt}|from=${d.from}|to=${d.to}|desc=${d.desc}|signer=${auth.user_id}|sig_ts=${ts}`;
+      document.getElementById('s_msg').textContent = msg;
+      document.getElementById('s_msg').dataset.msg = msg;
+      document.getElementById('btnSubmitSig').style.display = 'none';
+      document.getElementById('s_sig').value = '';
+    }
+
+    function updateRiskInsight(d) {
+      const color = d.risk === 'HIGH' ? 'var(--danger)' : d.risk === 'MEDIUM' ? 'var(--warning)' : 'var(--success)';
+      document.getElementById('riskInsight').innerHTML = `
+         <div style="font-weight:700; color:${color}; font-size:16px; margin-bottom:12px;">${d.risk} RISK PROFILE</div>
+         <div style="margin:8px 0; font-size:13px;">AI Reliability Score: <strong>${Number(d.score).toFixed(4)}</strong></div>
+         <div style="font-size:11px; color:var(--muted); border-top:1px solid rgba(0,0,0,0.05); padding-top:12px; margin-top:12px;">
+           <strong>Transaction Memo:</strong><br>
+           <p style="margin-top:4px;">${d.desc || 'No additional details provided.'}</p>
+           <div style="margin-top:16px; padding:10px; background:rgba(37,99,235,0.05); border-radius:8px; color:var(--accent);">
+             Requirement: Final Admin Signature (3rd Approval)
+           </div>
+         </div>`;
+    }
+
+    document.getElementById('txSearch').addEventListener('input', () => renderHistory(allTxs));
+    document.getElementById('btnRefreshHistory').onclick = loadData;
+    document.getElementById('btnRefreshQueue').onclick = loadHighRiskQueue;
+    document.getElementById('btnCheckBlockchain').onclick = () => {
+      const txid = document.getElementById('bc_txid').value;
+      if (txid) {
+        checkBlockchainReady(parseInt(txid));
+      } else {
+        showToast('Please enter a transaction ID', 'error');
+      }
+    };
+
+    document.getElementById('btnViewUsers').onclick = async () => {
+      try {
+        const users = await apiGet('/users/');
+        let html = `<table><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th></tr></thead><tbody>`;
+        users.forEach(u => {
+          html += `<tr><td>${u.id}</td><td>${u.full_name}</td><td>${u.email}</td><td>${u.role}</td></tr>`;
+        });
+        html += '</tbody></table>';
+        document.getElementById('usersTable').innerHTML = html;
+      } catch (e) { showToast('Failed to load users: ' + e.message, 'error'); }
+    };
+
+    document.getElementById('userForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const payload = {
+        email: document.getElementById('u_email').value,
+        full_name: document.getElementById('u_name').value,
+        role: document.getElementById('u_role').value,
+        password: document.getElementById('u_password').value
+      };
+      try {
+        await apiPost('/auth/admin/create-user', payload);
+        showToast('User created successfully.');
+        document.getElementById('userForm').reset();
+        loadData();
+      } catch (err) { showToast(err.message, 'error'); }
+    };
+
+    // Signature workflow event handlers
+    document.getElementById('btnSim').onclick = async () => {
+      const msg = document.getElementById('s_msg').dataset.msg;
+      if (!msg) return showToast('Select a transaction first', 'error');
+      try {
+        const res = await apiPost('/keys/sign', { message: msg });
+        document.getElementById('s_sig').value = res.signature;
+        document.getElementById('btnSubmitSig').style.display = 'block';
+        showToast('Signature generated successfully.');
+      } catch (e) { showToast(e.message, 'error'); }
+    };
+
+    document.getElementById('signForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const txid = document.getElementById('s_txid').value;
+      const payload = {
+        signer_id: parseInt(auth.user_id),
+        signature: document.getElementById('s_sig').value.trim(),
+        timestamp: document.getElementById('s_ts').value
+      };
+      try {
+        const res = await apiPost(`/transactions/${txid}/sign`, payload);
+        showToast('Signature submitted successfully');
+        await loadData();
+        // Auto-check blockchain readiness after admin signature
+        if (res.transaction_status === 'approved') {
+          checkBlockchainReady(parseInt(txid));
+        }
+      } catch (e) { showToast(e.message, 'error'); }
+    };
+
+    loadData();
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Deploy AuditLedger to Ganache</title>
+    <style>
+        body {
+            font-family: monospace;
+            background: #1a1a2e;
+            color: #e0e0e0;
+            padding: 40px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #4fc3f7;
+        }
+
+        button {
+            background: #4fc3f7;
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 8px 4px;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #81d4fa;
+        }
+
+        button.danger {
+            background: #f44336;
+            color: #fff;
+        }
+
+        pre {
+            background: #0d1117;
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            border: 1px solid #30363d;
+            font-size: 13px;
+        }
+
+        .success {
+            color: #4caf50;
+            font-weight: bold;
+        }
+
+        .error {
+            color: #f44336;
+            font-weight: bold;
+        }
+
+        .info {
+            color: #4fc3f7;
+        }
+
+        #log {
+            min-height: 200px;
+        }
+
+        input {
+            background: #0d1117;
+            color: #e0e0e0;
+            border: 1px solid #30363d;
+            padding: 8px 12px;
+            border-radius: 4px;
+            width: 100%;
+            box-sizing: border-box;
+            font-size: 14px;
+            margin: 4px 0;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🚀 Deploy AuditLedger Contract</h1>
+    <p>This page deploys the <strong>AuditLedger smart contract</strong> to your running Ganache instance and updates
+        the backend automatically.</p>
+
+    <div style="background:#0d1117; border:1px solid #30363d; border-radius:8px; padding:16px; margin:16px 0;">
+        <p><strong>Ganache RPC:</strong></p>
+        <input type="text" id="ganacheUrl" value="http://127.0.0.1:7545" />
+        <p style="margin-top:12px;"><strong>Steps:</strong></p>
+        <ol>
+            <li>Make sure MetaMask is connected to <strong>Ganache (Network ID 5777)</strong></li>
+            <li>Click <strong>"Deploy Contract"</strong> below</li>
+            <li>Approve the transaction in MetaMask</li>
+            <li>Click <strong>"Save to Backend"</strong> once deployed</li>
+        </ol>
+    </div>
+
+    <button onclick="deployContract()">🚀 Deploy Contract via MetaMask</button>
+    <button onclick="deployDirect()">⚡ Deploy Direct (no MetaMask)</button>
+    <button onclick="checkExisting()">🔍 Check Current Contract</button>
+
+    <pre id="log">Ready. Click a button above to start...</pre>
+
+    <div id="saveSection"
+        style="display:none; background:#0d1117; border:1px solid #4caf50; border-radius:8px; padding:16px; margin:16px 0;">
+        <h3 class="success">✅ Contract Deployed!</h3>
+        <p>Address: <strong id="deployedAddress"></strong></p>
+        <button onclick="saveToBackend()" style="background:#4caf50;">💾 Save Address to Backend</button>
+        <p id="saveResult"></p>
+    </div>
+
+    <script>
+        let deployedAddress = null;
+        let deployedAbi = null;
+        let BYTECODE = null;
+        let ABI = null;
+
+        async function loadArtifact() {
+            try {
+                log('🧱 Fetching fresh ABI and bytecode from backend...', 'info');
+                const res = await fetch('/api/blockchain/artifact');
+                if (!res.ok) {
+                    const err = await res.text();
+                    log('❌ Failed to fetch contract artifact: ' + err, 'error');
+                    throw new Error('Artifact fetch failed: ' + err);
+                }
+                const data = await res.json();
+                ABI = data.abi;
+                BYTECODE = data.bytecode;
+                if (!ABI || !BYTECODE) {
+                    log('❌ Backend returned empty ABI or bytecode. Compilation may have failed.', 'error');
+                    throw new Error('Empty ABI or bytecode from backend');
+                }
+                log('✅ Contract compiled and ABI/bytecode loaded.', 'success');
+            } catch (e) {
+                log('❌ Artifact fetch error: ' + e.message, 'error');
+                throw e;
+            }
+        }
+
+        function log(msg, cls = '') {
+            document.getElementById('log').innerHTML += `\n<span class="${cls}">${msg}</span>`;
+        }
+
+        function clearLog() {
+            document.getElementById('log').innerHTML = '';
+        }
+
+        async function checkExisting() {
+            clearLog();
+            log('🔍 Checking current contract configuration...', 'info');
+            try {
+                const res = await fetch('/api/blockchain/meta');
+                const data = await res.json();
+                log(`Address: ${data.address || 'NOT SET'}`, data.address ? 'success' : 'error');
+                log(`ABI available: ${data.abi ? 'YES' : 'NO'}`, data.abi ? 'success' : 'error');
+                if (data.address) {
+                    log('\n✅ Contract is configured. If MetaMask still fails, the contract may need redeployment (Ganache may have reset).', 'info');
+                } else {
+                    log('\n⚠️ No contract address found. Click "Deploy Contract" to deploy.', 'error');
+                }
+            } catch (e) {
+                log('Error: ' + e.message, 'error');
+            }
+        }
+
+        // Deploy directly using the backend (Python/web3) - calls a deploy endpoint
+        async function deployDirect() {
+            clearLog();
+            log('⚡ Deploying directly via backend web3...', 'info');
+            try {
+                const res = await fetch('/api/blockchain/deploy', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (JSON.parse(localStorage.getItem('auth') || '{}').access_token || '') } });
+                if (!res.ok) {
+                    const err = await res.text();
+                    log('❌ Deploy failed: ' + err, 'error');
+                    return;
+                }
+                const data = await res.json();
+                log('✅ Contract deployed!', 'success');
+                log('   Address: ' + data.address, 'success');
+                log('   TX Hash: ' + data.tx_hash, 'info');
+                log('\n✅ contract.json updated. Restart server for changes to take effect.', 'success');
+                deployedAddress = data.address;
+                showSaveSection(data.address);
+            } catch (e) {
+                log('❌ Error: ' + e.message, 'error');
+            }
+        }
+
+        // Deploy using MetaMask
+        async function deployContract() {
+            clearLog();
+            log('🚀 Starting MetaMask deployment...', 'info');
+
+            if (!window.ethereum) {
+                log('❌ MetaMask not found! Please install MetaMask.', 'error');
+                return;
+            }
+
+            try {
+                log('🧱 Compiling contract (backend solcx)...', 'info');
+                await loadArtifact();
+
+                const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+                const from = accounts[0];
+                log(`✅ MetaMask connected: ${from}`, 'success');
+
+                log('📤 Sending deployment transaction...', 'info');
+                const txHash = await window.ethereum.request({
+                    method: 'eth_sendTransaction',
+                    params: [{
+                        from,
+                        data: BYTECODE,
+                        gas: '0x4C4B40', // 5,000,000
+                    }]
+                });
+                log(`✅ TX submitted: ${txHash}`, 'success');
+                log('⏳ Waiting for confirmation...', 'info');
+
+                // Poll for receipt
+                let receipt = null;
+                for (let i = 0; i < 30; i++) {
+                    await new Promise(r => setTimeout(r, 1000));
+                    receipt = await window.ethereum.request({
+                        method: 'eth_getTransactionReceipt',
+                        params: [txHash]
+                    });
+                    if (receipt && receipt.contractAddress) break;
+                    log('.', 'info');
+                }
+
+                if (!receipt || !receipt.contractAddress) {
+                    log('⚠️ Could not get receipt. Check MetaMask Activity tab for contract address.', 'error');
+                    return;
+                }
+
+                const addr = receipt.contractAddress;
+                log(`\n✅ Contract deployed at: ${addr}`, 'success');
+                deployedAddress = addr;
+                deployedAbi = ABI;
+                showSaveSection(addr);
+
+            } catch (e) {
+                // Improved error messages
+                if (e.code === 4001) {
+                    log('❌ MetaMask: User denied transaction signature. You clicked "Reject".', 'error');
+                } else if (e.code === -32603) {
+                    log('❌ MetaMask: Internal error. Ensure your network is set to Ganache/Localhost 8545.', 'error');
+                } else if (e.message && e.message.includes('nonce')) {
+                    log('❌ MetaMask: Nonce issue. Reset your MetaMask account or try again.', 'error');
+                } else if (e.message && e.message.includes('gas')) {
+                    log('❌ MetaMask: Gas estimation failed. Check Ganache is running and you have ETH.', 'error');
+                } else {
+                    log('❌ Error: ' + (e.message || JSON.stringify(e)), 'error');
+                }
+            }
+        }
+
+        function showSaveSection(address) {
+            document.getElementById('saveSection').style.display = 'block';
+            document.getElementById('deployedAddress').textContent = address;
+        }
+
+        async function saveToBackend() {
+            const address = document.getElementById('deployedAddress').textContent;
+            log(`\n💾 Saving address ${address} to backend...`, 'info');
+            try {
+                const auth = JSON.parse(localStorage.getItem('auth') || '{}');
+                const res = await fetch('/api/blockchain/set-address', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${auth.access_token || ''}` },
+                    body: JSON.stringify({ address })
+                });
+                if (!res.ok) {
+                    log('❌ Failed: ' + await res.text(), 'error');
+                    return;
+                }
+                log('✅ Backend updated! Restart the server for changes to take effect.', 'success');
+                document.getElementById('saveResult').innerHTML = '<span style="color:#4caf50">✅ Saved! Now restart the server: <code>python -m app.main</code></span>';
+            } catch (e) {
+                log('❌ ' + e.message, 'error');
+            }
+        }
+    </script>
+</body>
+
+</html>

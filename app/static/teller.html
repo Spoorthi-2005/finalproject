@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Teller Workstation - PQBank Security</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    h1, h2, h3 { font-family: 'Poppins', sans-serif; }
+    .glass-card { 
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #f1f1f1; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+    .nav-link-active {
+      color: #2563eb;
+      background: #eff6ff;
+      font-weight: 600;
+    }
+    .step-indicator {
+      transition: all 0.3s ease;
+    }
+    .step-active {
+      border-color: #2563eb;
+      color: #2563eb;
+      background: #eff6ff;
+    }
+    .step-complete {
+      border-color: #22c55e;
+      color: #22c55e;
+      background: #f0fdf4;
+    }
+    .pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-800 antialiased min-h-screen">
+  <!-- Navbar -->
+  <nav class="fixed top-0 w-full z-50 bg-white/80 backdrop-blur-md border-b border-slate-200 px-6 py-3 flex justify-between items-center">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-black">PQ</div>
+      <span class="text-xl font-bold tracking-tight text-slate-900">PQBank <span class="text-blue-600">Security</span></span>
+    </div>
+    
+    <div class="hidden lg:flex items-center bg-slate-100 rounded-xl p-1 gap-1">
+      <a href="/index.html" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-white hover:text-slate-900 transition-all">Home</a>
+      <a href="/sender.html" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-white hover:text-slate-900 transition-all">Sender</a>
+      <a href="/teller.html" class="px-4 py-2 rounded-lg text-sm nav-link-active transition-all">Teller</a>
+      <a href="/manager.html" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-white hover:text-slate-900 transition-all">Manager</a>
+      <a href="/admin.html" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-white hover:text-slate-900 transition-all">Admin</a>
+      <a href="/auditor.html" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-white hover:text-slate-900 transition-all">Auditor</a>
+    </div>
+
+    <div class="flex items-center gap-4">
+      <button class="relative p-2 text-slate-500 hover:bg-slate-100 rounded-full transition-colors">
+        <span class="text-lg">🔔</span>
+        <span class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+      </button>
+      <div class="flex items-center gap-3 pl-4 border-l border-slate-200">
+        <div class="text-right hidden sm:block">
+          <p class="text-sm font-bold text-slate-900 leading-none" id="navUserName">Teller User</p>
+          <p class="text-[10px] text-slate-500 mt-1 uppercase tracking-wider" id="navUserRole">TLR-1021 | Node-01</p>
+        </div>
+        <img src="/img/teller_avatar.png" class="w-9 h-9 rounded-full border border-slate-200 shadow-sm" alt="Profile" />
+        <button id="navLogout" class="text-xs font-bold text-red-500 hover:bg-red-50 rounded-lg px-2 py-1 transition-colors">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="pt-24 pb-12 px-6 max-w-7xl mx-auto space-y-8">
+    <!-- Header Hero -->
+    <div class="flex justify-between items-center">
+      <div>
+        <h1 class="text-3xl font-black text-slate-900 tracking-tight">Teller Workstation</h1>
+        <p class="text-slate-500 mt-1">Operational control panel for quantum-resistant transaction verification.</p>
+      </div>
+      <div class="hidden md:block">
+        <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-[10px] font-black uppercase tracking-widest border border-green-200">System Online</span>
+      </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 hover:shadow-md transition-all group overflow-hidden relative">
+          <div class="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-full -mr-12 -mt-12 group-hover:scale-110 transition-transform duration-500"></div>
+          <div class="relative">
+            <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center text-xl mb-4">🛡️</div>
+            <p class="text-xs font-bold text-slate-500 uppercase tracking-widest">Role</p>
+            <p class="text-2xl font-black text-slate-900 mt-1">TELLER</p>
+            <p class="text-[10px] font-bold text-blue-500 uppercase tracking-tighter mt-1">Primary Validator</p>
+          </div>
+      </div>
+      <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 hover:shadow-md transition-all group overflow-hidden relative">
+          <div class="absolute top-0 right-0 w-24 h-24 bg-amber-50 rounded-full -mr-12 -mt-12 group-hover:scale-110 transition-transform duration-500"></div>
+          <div class="relative">
+            <div class="w-12 h-12 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center text-xl mb-4">⌛</div>
+            <p class="text-xs font-bold text-slate-500 uppercase tracking-widest">Pending Tasks</p>
+            <p class="text-3xl font-black text-slate-900 mt-1" id="statPendingTask">0</p>
+            <p class="text-[10px] font-bold text-amber-500 uppercase tracking-tighter mt-1">Awaiting Signatures</p>
+          </div>
+      </div>
+      <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 hover:shadow-md transition-all group overflow-hidden relative">
+          <div class="absolute top-0 right-0 w-24 h-24 bg-green-50 rounded-full -mr-12 -mt-12 group-hover:scale-110 transition-transform duration-500"></div>
+          <div class="relative">
+            <div class="w-12 h-12 bg-green-100 text-green-600 rounded-2xl flex items-center justify-center text-xl mb-4">✅</div>
+            <p class="text-xs font-bold text-slate-500 uppercase tracking-widest">Today's Validations</p>
+            <p class="text-3xl font-black text-slate-900 mt-1" id="statToday">0</p>
+            <p class="text-[10px] font-bold text-green-500 uppercase tracking-tighter mt-1">Verified Entries</p>
+          </div>
+      </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-10 gap-8">
+      <!-- Left: Queue (70%) -->
+      <div class="lg:col-span-7 bg-white p-8 rounded-[32px] shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between mb-8">
+          <h2 class="text-xl font-bold text-slate-900">Pending Transaction Queue</h2>
+          <button id="btnRefresh" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold transition-all flex items-center gap-2">
+            <span>🔄</span> Refresh
+          </button>
+        </div>
+        
+        <div class="overflow-hidden border border-slate-100 rounded-2xl">
+          <div id="pending" class="min-h-[300px] overflow-y-auto max-h-[500px] custom-scroll">
+            <table class="w-full text-left">
+              <thead class="sticky top-0 bg-slate-50/95 backdrop-blur-sm shadow-sm z-10">
+                <tr>
+                  <th class="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">TX ID</th>
+                  <th class="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">Amount (INR)</th>
+                  <th class="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">Sender</th>
+                  <th class="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">IP Source</th>
+                  <th class="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">Receiver</th>
+                  <th class="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">Risk Level</th>
+                  <th class="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 font-medium text-slate-700">
+                <tr><td colspan="6" class="px-6 py-12 text-center text-slate-400 italic text-sm">Synchronizing queue...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <p class="text-[10px] text-slate-400 mt-4 italic">Low-risk transactions will be approved immediately following your validation. Medium/High risk tasks require tiered authority.</p>
+      </div>
+
+      <!-- Right: Insights (30%) -->
+      <div class="lg:col-span-3 space-y-8">
+        <div class="bg-slate-900 p-8 rounded-[32px] text-white overflow-hidden relative shadow-xl shadow-slate-200 min-h-[400px]">
+          <div class="absolute top-0 right-0 w-48 h-48 bg-blue-600/20 blur-[80px] rounded-full -mr-24 -mt-24"></div>
+          <h2 class="text-xl font-bold mb-8 relative flex items-center gap-2">
+            <span class="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></span>
+            Quick Insights
+          </h2>
+          
+          <div id="riskInsight" class="relative space-y-6">
+            <div class="flex flex-col items-center justify-center h-64 text-center opacity-50">
+              <span class="text-4xl mb-4">🔍</span>
+              <p class="text-sm font-medium">Select a transaction from the queue to run AI analysis.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Signature Workflow Section -->
+    <div class="bg-white p-8 rounded-[32px] shadow-sm border border-slate-200">
+      <h2 class="text-xl font-black text-slate-900 mb-8 flex items-center gap-3">
+        <span class="w-10 h-10 bg-blue-600 text-white rounded-xl flex items-center justify-center">🖋️</span>
+        Signature Workflow
+      </h2>
+
+      <!-- Progress Steps UI -->
+      <div class="flex flex-col lg:flex-row items-center gap-4 mb-12">
+        <div id="step1Indicator" class="flex-1 w-full bg-slate-50 border-2 border-slate-100 p-6 rounded-2xl flex items-center gap-4 step-indicator">
+          <div class="w-10 h-10 rounded-full border-2 border-slate-200 flex items-center justify-center font-bold text-sm">1</div>
+          <div>
+            <p class="text-xs font-black uppercase tracking-widest">Step 1</p>
+            <p class="text-sm font-semibold opacity-70">Generate Signature</p>
+          </div>
+        </div>
+        <div class="hidden lg:block w-8 h-px bg-slate-200"></div>
+        <div id="step2Indicator" class="flex-1 w-full bg-slate-50 border-2 border-slate-100 p-6 rounded-2xl flex items-center gap-4 step-indicator">
+          <div class="w-10 h-10 rounded-full border-2 border-slate-200 flex items-center justify-center font-bold text-sm">2</div>
+          <div>
+            <p class="text-xs font-black uppercase tracking-widest">Step 2</p>
+            <p class="text-sm font-semibold opacity-70">Submit Signature</p>
+          </div>
+        </div>
+        <div class="hidden lg:block w-8 h-px bg-slate-200"></div>
+        <div id="step3Indicator" class="flex-1 w-full bg-slate-50 border-2 border-slate-100 p-6 rounded-2xl flex items-center gap-4 step-indicator">
+          <div class="w-10 h-10 rounded-full border-2 border-slate-200 flex items-center justify-center font-bold text-sm">3</div>
+          <div>
+            <p class="text-xs font-black uppercase tracking-widest">Step 3</p>
+            <p class="text-sm font-semibold opacity-70">Store On-Chain</p>
+          </div>
+        </div>
+      </div>
+
+      <form id="signForm" class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        <div class="lg:col-span-1 space-y-4">
+          <div class="space-y-1">
+            <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">TX ID</label>
+            <input type="number" id="s_txid" required readonly class="w-full px-5 py-4 bg-slate-100 border border-slate-200 rounded-2xl text-sm font-bold text-slate-500" />
+          </div>
+          <div class="space-y-1">
+            <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Validated Amount</label>
+            <input type="text" id="s_amt_display" readonly class="w-full px-5 py-4 bg-slate-100 border border-slate-200 rounded-2xl text-lg font-black text-blue-600" />
+          </div>
+        </div>
+
+        <div class="lg:col-span-2 space-y-1">
+          <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Hash / Digital Signature (B64)</label>
+          <textarea id="s_sig" rows="4" placeholder="Select a transaction to begin validation..." class="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-mono transition-all focus:bg-white resize-none"></textarea>
+          <p class="pre hidden" id="s_msg"></p>
+        </div>
+
+        <div class="lg:col-span-1 flex flex-col gap-3 justify-center">
+          <button type="button" id="btnSim" class="py-4 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl font-bold transition-all hover:scale-[1.02] active:scale-[0.98]">1. Generate Signature</button>
+          <button type="submit" id="btnSubmitSig" class="hidden py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-bold shadow-lg shadow-blue-100 transition-all hover:scale-[1.02] active:scale-[0.98]">2. Submit Signature</button>
+          <p id="sigSubmitMsg" class="text-xs text-green-600 font-bold text-center mt-1"></p>
+<button type="button" id="storeOnChainBtn" onclick="storeOnChain()" class="py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-bold transition-all hover:scale-[1.02] active:scale-[0.98]">Approve with MetaMask</button>
+
+          <p class="text-[10px] text-slate-400 text-center font-bold uppercase tracking-widest mt-2" id="blockchainStatus">Waiting for input...</p>
+        </div>
+
+        <input type="hidden" id="s_signer" />
+        <input type="hidden" id="s_ts" />
+      </form>
+    </div>
+  </main>
+
+  <footer class="py-12 border-t border-slate-100 text-center">
+    <p class="text-xs text-slate-400 font-bold uppercase tracking-[0.3em]">© 2026 PQBank Security • Quantum-Ready Infrastructure</p>
+  </footer>
+
+  <script src="/common.js"></script>
+  <script>
+    const auth = requireRole('teller');
+    if (auth) {
+      document.getElementById('navUserName').textContent = auth.full_name || 'Teller User';
+      document.getElementById('navUserRole').textContent = `ID: ${auth.user_id} | NODE: 01`;
+      document.getElementById('s_signer').value = auth.user_id;
+    }
+    document.getElementById('navLogout').onclick = () => logout();
+
+    async function loadStats() {
+      try {
+        const txs = await apiGet('/transactions/');
+        const today = new Date().toDateString();
+        const done = txs.filter(t => {
+          const isToday = new Date(t.created_at).toDateString() === today;
+          return isToday && (t.status === 'approved' || t.status === 'completed');
+        }).length;
+        document.getElementById('statToday').textContent = done;
+      } catch (e) { console.error('Stats error:', e); }
+    }
+
+    async function loadPending() {
+      loadStats();
+      try {
+        const rows = await apiGet('/transactions/pending/teller');
+        const div = document.getElementById('pending');
+        
+        document.getElementById('statPendingTask').textContent = rows.length;
+
+        if (!rows || rows.length === 0) {
+          div.innerHTML = '<div class="py-12 text-center text-slate-400 italic text-sm">No transaction requests in verification queue.</div>';
+          return;
+        }
+
+        let html = `
+          <table class="w-full text-left">
+            <thead class="sticky top-0 bg-slate-50/95 backdrop-blur-sm shadow-sm z-10">
+              <tr>
+                <th class="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">TX ID</th>
+                <th class="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">Amount (INR)</th>
+                <th class="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">Sender</th>
+                <th class="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">IP Source</th>
+                <th class="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">Receiver</th>
+                <th class="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">Risk Level</th>
+                <th class="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 font-medium text-slate-700">`;
+
+        rows.forEach(t => {
+          let badgeStyle = 'bg-green-100 text-green-700 border-green-200';
+          if (t.risk_level === 'MEDIUM') badgeStyle = 'bg-amber-100 text-amber-700 border-amber-200';
+          if (t.risk_level === 'HIGH') badgeStyle = 'bg-red-100 text-red-700 border-red-200';
+
+          html += `
+            <tr data-id="${t.id}" data-amt="${t.amount}" data-from="${t.from_account}" data-to="${t.to_account}" data-desc="${t.description || ''}" data-risk="${t.risk_level}" data-score="${t.risk_score}" class="hover:bg-blue-50/50 transition-colors cursor-pointer group">
+              <td class="px-6 py-5 text-slate-400 font-bold text-xs">#${t.id}</td>
+              <td class="px-6 py-5 font-black text-slate-900">₹${Number(t.amount).toLocaleString()}</td>
+              <td class="px-6 py-5 text-sm">${t.from_account}</td>
+              <td class="px-6 py-5 text-[10px] font-mono text-slate-400">${t.sender_ip || 'N/A'}</td>
+              <td class="px-6 py-5 text-sm">${t.to_account}</td>
+              <td class="px-6 py-5">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-widest border ${badgeStyle}">
+                  ${t.risk_level}
+                </span>
+              </td>
+              <td class="px-6 py-5">
+                <button class="px-4 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-bold shadow-sm opacity-0 group-hover:opacity-100 transition-all active:scale-95">Review</button>
+              </td>
+            </tr>`;
+        });
+        html += '</tbody></table>';
+        div.innerHTML = html;
+
+        div.querySelectorAll('tr[data-id]').forEach(tr => {
+          tr.addEventListener('click', () => {
+            const d = tr.dataset;
+            document.getElementById('s_txid').value = d.id;
+            document.getElementById('s_amt_display').value = '₹' + Number(d.amt).toLocaleString();
+            updateMsg(d);
+            updateRiskInsight(d);
+            checkBlockchainReady(d.id);
+            resetSteps();
+          });
+        });
+      } catch (e) { showToast(e.message, 'error'); }
+    }
+
+    function resetSteps() {
+      document.getElementById('step1Indicator').className = 'flex-1 w-full bg-slate-50 border-2 border-slate-100 p-6 rounded-2xl flex items-center gap-4 step-indicator step-active';
+      document.getElementById('step2Indicator').className = 'flex-1 w-full bg-slate-50 border-2 border-slate-100 p-6 rounded-2xl flex items-center gap-4 step-indicator';
+      document.getElementById('step3Indicator').className = 'flex-1 w-full bg-slate-50 border-2 border-slate-100 p-6 rounded-2xl flex items-center gap-4 step-indicator';
+    }
+
+    function updateMsg(d) {
+      const ts = new Date().toISOString();
+      document.getElementById('s_ts').value = ts;
+      const msg = `tx_id=${d.id}|amount=${d.amt}|from=${d.from}|to=${d.to}|desc=${d.desc}|signer=${auth.user_id}|sig_ts=${ts}`;
+      document.getElementById('s_msg').textContent = msg;
+      document.getElementById('s_msg').dataset.msg = msg;
+      document.getElementById('btnSubmitSig').classList.add('hidden');
+      document.getElementById('s_sig').value = '';
+      document.getElementById('sigSubmitMsg').textContent = '';
+    }
+
+    function updateRiskInsight(d) {
+      let icon = '✅';
+      let titleColor = 'text-green-600';
+      let indicator = 'Low';
+      if (d.risk === 'MEDIUM') { icon = '⚠️'; titleColor = 'text-amber-500'; indicator = 'Orange'; }
+      if (d.risk === 'HIGH') { icon = '🚨'; titleColor = 'text-red-600'; indicator = 'Red'; }
+
+      document.getElementById('riskInsight').innerHTML = `
+         <div class="space-y-6">
+           <div class="flex items-center gap-3">
+             <div class="w-10 h-10 ${d.risk === 'HIGH' ? 'bg-red-500/20' : d.risk === 'MEDIUM' ? 'bg-amber-500/20' : 'bg-green-500/20'} rounded-xl flex items-center justify-center text-xl">${icon}</div>
+             <p class="font-bold text-lg ${titleColor}">${d.risk} RISK PROFILE</p>
+           </div>
+           
+           <div class="bg-white/5 border border-white/10 p-4 rounded-2xl space-y-3">
+             <div>
+               <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">AI Reliability Score</p>
+               <p class="text-lg font-black mt-1">${Number(d.score).toFixed(4)}</p>
+             </div>
+             <div>
+               <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Risk Level Indicator</p>
+               <p class="text-xs font-bold mt-1 inline-flex items-center gap-2">
+                 <span class="w-2 h-2 ${d.risk === 'HIGH' ? 'bg-red-500' : d.risk === 'MEDIUM' ? 'bg-amber-500' : 'bg-green-500'} rounded-full"></span>
+                 ${indicator} Zone
+               </p>
+             </div>
+           </div>
+
+           <div class="space-y-4">
+             <div>
+               <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Transaction Memo</p>
+               <p class="text-sm mt-1 leading-relaxed opacity-80">${d.desc || 'No internal memo provided for this transaction.'}</p>
+             </div>
+             <div class="p-4 bg-blue-500/10 border border-blue-500/20 rounded-2xl">
+               <p class="text-[10px] font-bold text-blue-400 uppercase tracking-widest mb-1">Authorization Requirement</p>
+               <p class="text-xs font-semibold text-blue-200">Required: Primary Validator Signature (PQ-Dilithium)</p>
+             </div>
+           </div>
+         </div>
+       `;
+    }
+
+    document.getElementById('btnSim').onclick = async () => {
+      const msg = document.getElementById('s_msg').dataset.msg;
+      if (!msg) return showToast('Select a transaction first', 'error');
+      try {
+        const res = await apiPost('/keys/sign', { message: msg });
+        document.getElementById('s_sig').value = res.signature;
+        document.getElementById('btnSubmitSig').classList.remove('hidden');
+        document.getElementById('step1Indicator').classList.add('step-complete');
+        document.getElementById('step2Indicator').classList.add('step-active');
+        showToast('Signature generated successfully.');
+      } catch (e) { showToast(e.message, 'error'); }
+    };
+
+    document.getElementById('signForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const txid = document.getElementById('s_txid').value;
+      if (!txid) {
+        showToast('No transaction selected', 'error');
+        return;
+      }
+      const sig = document.getElementById('s_sig').value.trim();
+      if (!sig) {
+        showToast('Signature is empty. Generate signature first.', 'error');
+        return;
+      }
+      const payload = {
+        signer_id: parseInt(auth.user_id),
+        signature: sig,
+        timestamp: document.getElementById('s_ts').value
+      };
+      try {
+        const res = await apiPost(`/transactions/${txid}/sign`, payload);
+        
+        // ✅ Show immediate success feedback
+        showToast('✅ Signature Verified & Submitted!', 'success');
+        document.getElementById('sigSubmitMsg').textContent = '✅ Signature Submitted Message: Verified.';
+        document.getElementById('step2Indicator').classList.add('step-complete');
+        
+        // Update MetaMask button status with real-time signature count
+        const tx = await apiGet(`/transactions/${txid}`);
+        await updateStoreOnChainButton(tx);
+        
+        // Refresh pending queue
+        if (typeof loadPending === 'function') loadPending();
+        
+      } catch (e) { showToast(e.message, 'error'); }
+    };
+
+    // Use global blockchain implementation from common.js
+    async function executeBlockchainStore(payload) {
+       return window.executeBlockchainStore(payload);
+    }
+
+     function checkBlockchainReady(txid) {
+        // legacy placeholder - now handled by updateStoreOnChainButton
+     }
+
+    function showDigitalReceipt(hash, receipt, payload) {
+      const modal = document.createElement('div');
+      modal.className = 'fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[9999] flex items-center justify-center p-6';
+      
+      let html = `
+        <div class="bg-white w-full max-w-lg rounded-[32px] overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200">
+          <div class="bg-slate-900 p-8 text-white relative">
+            <div class="absolute top-0 right-0 w-32 h-32 bg-green-500/20 blur-3xl rounded-full -mr-16 -mt-16"></div>
+            <h2 class="text-2xl font-black mb-2 flex items-center gap-3">
+              <span class="w-10 h-10 bg-green-500 text-slate-900 rounded-xl flex items-center justify-center">🛡️</span>
+              Digital Audit Receipt
+            </h2>
+            <p class="text-xs font-bold text-green-400 uppercase tracking-widest">Status: Confirmed on Blockchain</p>
+          </div>
+          
+          <div class="p-8 space-y-6">
+            <div class="grid grid-cols-2 gap-4">
+              <div class="p-4 bg-slate-50 rounded-2xl">
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Block Number</p>
+                <p class="text-lg font-black text-slate-900">${receipt.blockNumber}</p>
+              </div>
+              <div class="p-4 bg-slate-50 rounded-2xl">
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Network Cost</p>
+                <p class="text-lg font-black text-slate-900">${receipt.gasUsed.toString()} Units</p>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <div class="bg-slate-50 p-4 rounded-2xl">
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Immutable Transaction Hash</p>
+                <code class="text-[10px] font-mono break-all text-blue-600 block bg-white p-3 border border-slate-100 rounded-lg">${hash}</code>
+              </div>
+              <div class="bg-slate-50 p-4 rounded-2xl">
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Integrity Chain Link</p>
+                <code class="text-[10px] font-mono break-all text-slate-600 block bg-white p-3 border border-slate-100 rounded-lg">${payload.curr_hash}</code>
+              </div>
+            </div>
+
+            <p class="text-center text-[10px] text-slate-400 font-bold uppercase tracking-widest">This transaction is verified via PQ-Dilithium and globally immutable.</p>
+            
+            <button id="closeReceiptBtn" class="w-full py-4 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl font-bold transition-all active:scale-95 shadow-lg">Acknowledge & Finalize</button>
+          </div>
+        </div>
+      `;
+      modal.innerHTML = html;
+      document.body.appendChild(modal);
+
+      document.getElementById('closeReceiptBtn').onclick = () => {
+        document.body.removeChild(modal);
+      };
+    }
+
+    document.getElementById('storeOnChainBtn').onclick = storeOnChain;
+
+    document.getElementById('btnRefresh').onclick = loadPending;
+    loadPending();
+  </script>
+</body>
+</html>

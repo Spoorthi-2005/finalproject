@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PQBank Security – Post-Quantum Financial Intelligence</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3, h4 { font-family: 'Poppins', sans-serif; }
+        .bg-fintech-gradient {
+            background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.1) 0%, transparent 40%),
+                        radial-gradient(circle at bottom left, rgba(34, 197, 94, 0.05) 0%, transparent 40%),
+                        #F8FAFC;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .role-card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+    </style>
+</head>
+<body class="bg-fintech-gradient text-slate-900 overflow-x-hidden">
+
+    <!-- Navbar -->
+    <nav class="fixed top-0 w-full z-50 glass-card px-6 py-4 flex justify-between items-center bg-white/80 border-b border-slate-200">
+        <div class="flex items-center space-x-2">
+            <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-black">PQ</div>
+            <span class="text-xl font-bold tracking-tight text-slate-900 uppercase">PQBank <span class="text-blue-600">Security</span></span>
+        </div>
+        <div class="hidden md:flex items-center space-x-8 text-sm font-medium text-slate-600">
+            <a href="/" class="hover:text-blue-600 transition-colors">Home</a>
+            <a href="#security" class="hover:text-blue-600 transition-colors">Security</a>
+            <a href="#architecture" class="hover:text-blue-600 transition-colors">Architecture</a>
+            <a href="/login.html" class="px-5 py-2.5 bg-slate-900 text-white rounded-full hover:bg-blue-600 transition-all shadow-md">Login</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative pt-32 pb-20 px-6 max-w-7xl mx-auto grid md:grid-cols-2 gap-12 items-center">
+        <div class="space-y-8 animate-in transition-all duration-1000 slide-in-from-left">
+            <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-xs font-bold uppercase tracking-widest leading-none">
+                <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
+                </span>
+                <span>NIST-Compatible Cryptography</span>
+            </div>
+            <h1 class="text-5xl md:text-7xl font-extrabold text-slate-900 leading-[1.1] tracking-tight">
+                Post-Quantum <br/>
+                <span class="bg-gradient-to-r from-blue-600 to-green-500 bg-clip-text text-transparent">Financial Intelligence</span>
+            </h1>
+            <p class="text-lg text-slate-600 leading-relaxed max-w-lg">
+                The world's first banking simulation protected by lattice-based cryptography, AI risk analysis and immutable blockchain auditing.
+            </p>
+            <div class="flex flex-wrap gap-4">
+                <a href="/register.html" class="px-8 py-4 bg-blue-600 text-white rounded-2xl font-bold shadow-lg shadow-blue-200 hover:bg-blue-700 transition-all hover:scale-105 active:scale-95">Get Started</a>
+                <a href="#roles" class="px-8 py-4 bg-white text-slate-700 border border-slate-200 rounded-2xl font-bold hover:bg-slate-50 transition-all shadow-sm">Explore Ecosystem</a>
+            </div>
+        </div>
+
+        <div class="relative hidden md:block">
+            <div class="absolute -z-10 w-full h-full bg-blue-500/10 blur-[100px] rounded-full"></div>
+            <!-- Dynamic Placeholder for Illustration -->
+            <div class="bg-white p-8 rounded-[40px] shadow-2xl shadow-blue-100 border border-slate-100 relative overflow-hidden group">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-green-500/10 rounded-full -mr-16 -mt-16 transition-transform group-hover:scale-150 duration-700"></div>
+                <div class="space-y-6 relative">
+                    <div class="flex justify-between items-center">
+                        <div class="h-8 w-32 bg-slate-100 rounded-lg"></div>
+                        <div class="h-8 w-8 bg-blue-600 rounded-full"></div>
+                    </div>
+                    <div class="h-4 w-full bg-slate-50 rounded-lg"></div>
+                    <div class="h-4 w-2/3 bg-slate-50 rounded-lg"></div>
+                    <div class="grid grid-cols-2 gap-4 pt-4">
+                        <div class="h-20 bg-blue-50 rounded-2xl border border-blue-100 p-4">
+                            <div class="h-3 w-12 bg-blue-200 rounded mb-2"></div>
+                            <div class="h-5 w-20 bg-blue-600 rounded"></div>
+                        </div>
+                        <div class="h-20 bg-green-50 rounded-2xl border border-green-100 p-4">
+                            <div class="h-3 w-12 bg-green-200 rounded mb-2"></div>
+                            <div class="h-5 w-20 bg-green-500 rounded"></div>
+                        </div>
+                    </div>
+                    <div class="h-12 w-full bg-slate-900 rounded-xl"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Feature Section -->
+    <section id="security" class="max-w-7xl mx-auto px-6 py-20 bg-white rounded-[48px] shadow-sm border border-slate-100">
+        <div class="grid md:grid-cols-3 gap-12">
+            <div class="space-y-4 group">
+                <div class="w-14 h-14 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600 text-2xl group-hover:bg-blue-600 group-hover:text-white transition-all duration-300">
+                    🔒
+                </div>
+                <h3 class="text-xl font-bold text-slate-900">Post-Quantum Cryptography</h3>
+                <p class="text-slate-500 text-sm leading-relaxed">
+                    Secure lattice-based signatures protecting financial transactions against current and future quantum computing threats.
+                </p>
+            </div>
+            <div class="space-y-4 group">
+                <div class="w-14 h-14 bg-green-100 rounded-2xl flex items-center justify-center text-green-600 text-2xl group-hover:bg-green-600 group-hover:text-white transition-all duration-300">
+                    🧠
+                </div>
+                <h3 class="text-xl font-bold text-slate-900">AI Risk Analysis</h3>
+                <p class="text-slate-500 text-sm leading-relaxed">
+                    Real-time machine learning fraud detection and behavioral anomaly monitoring powered by advanced scoring engines.
+                </p>
+            </div>
+            <div class="space-y-4 group">
+                <div class="w-14 h-14 bg-purple-100 rounded-2xl flex items-center justify-center text-purple-600 text-2xl group-hover:bg-purple-600 group-hover:text-white transition-all duration-300">
+                    ⛓️
+                </div>
+                <h3 class="text-xl font-bold text-slate-900">Immutable Blockchain Audit</h3>
+                <p class="text-slate-500 text-sm leading-relaxed">
+                    Transparent and tamper-proof ledger verification using decentralized technology for absolute financial compliance.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Role Selection Section -->
+    <section id="roles" class="max-w-7xl mx-auto px-6 py-32 space-y-16">
+        <div class="text-center space-y-4">
+            <h2 class="text-4xl md:text-5xl font-extrabold text-slate-900">Select Your Role</h2>
+            <p class="text-slate-500 max-w-2xl mx-auto">Choose a workspace to access secure banking operations and interact with our multi-layered security protocols.</p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Sender -->
+            <a href="/login.html?role=sender" class="group bg-white p-8 rounded-3xl border border-slate-100 shadow-sm transition-all duration-300 role-card-hover flex flex-col items-center text-center">
+                <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition-transform">💸</div>
+                <h3 class="text-xl font-bold text-slate-900 mb-2">Sender</h3>
+                <p class="text-slate-500 text-sm mb-6 flex-grow">Initiate secure global transactions with AML-ML scoring and 2FA protection.</p>
+                <div class="w-full py-3 bg-slate-50 text-slate-900 rounded-xl font-bold group-hover:bg-blue-600 group-hover:text-white transition-colors">Enter Workspace</div>
+            </a>
+
+            <!-- Teller -->
+            <a href="/login.html?role=teller" class="group bg-white p-8 rounded-3xl border border-slate-100 shadow-sm transition-all duration-300 role-card-hover flex flex-col items-center text-center">
+                <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition-transform">🏦</div>
+                <h3 class="text-xl font-bold text-slate-900 mb-2">Teller</h3>
+                <p class="text-slate-500 text-sm mb-6 flex-grow">Approve and verify Tier-1 Dilithium transactions and manage daily operations.</p>
+                <div class="w-full py-3 bg-slate-50 text-slate-900 rounded-xl font-bold group-hover:bg-blue-600 group-hover:text-white transition-colors">Enter Workspace</div>
+            </a>
+
+            <!-- Manager -->
+            <a href="/login.html?role=manager" class="group bg-white p-8 rounded-3xl border border-slate-100 shadow-sm transition-all duration-300 role-card-hover flex flex-col items-center text-center">
+                <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition-transform">📈</div>
+                <h3 class="text-xl font-bold text-slate-900 mb-2">Manager</h3>
+                <p class="text-slate-500 text-sm mb-6 flex-grow">Monitor AI risk analysis, transaction approvals, and manage high-level quorums.</p>
+                <div class="w-full py-3 bg-slate-50 text-slate-900 rounded-xl font-bold group-hover:bg-blue-600 group-hover:text-white transition-colors">Enter Workspace</div>
+            </a>
+
+            <!-- Admin -->
+            <a href="/login.html?role=admin" class="group bg-white p-8 rounded-3xl border border-slate-100 shadow-sm transition-all duration-300 role-card-hover flex flex-col items-center text-center">
+                <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition-transform">⚙️</div>
+                <h3 class="text-xl font-bold text-slate-900 mb-2">Admin</h3>
+                <p class="text-slate-500 text-sm mb-6 flex-grow">Manage system nodes, security governance, and overall infrastructure health.</p>
+                <div class="w-full py-3 bg-slate-50 text-slate-900 rounded-xl font-bold group-hover:bg-blue-600 group-hover:text-white transition-colors">Enter Workspace</div>
+            </a>
+
+            <!-- Regulator -->
+            <a href="/login.html?role=regulator" class="group bg-white p-8 rounded-3xl border border-slate-100 shadow-sm transition-all duration-300 role-card-hover flex flex-col items-center text-center">
+                <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition-transform">🛡️</div>
+                <h3 class="text-xl font-bold text-slate-900 mb-2">Regulator</h3>
+                <p class="text-slate-500 text-sm mb-6 flex-grow">Compliance monitoring, financial oversight, and policy enforcement simulations.</p>
+                <div class="w-full py-3 bg-slate-50 text-slate-900 rounded-xl font-bold group-hover:bg-blue-600 group-hover:text-white transition-colors">Enter Workspace</div>
+            </a>
+
+            <!-- Auditor -->
+            <a href="/login.html?role=auditor" class="group bg-white p-8 rounded-3xl border border-slate-100 shadow-sm transition-all duration-300 role-card-hover flex flex-col items-center text-center">
+                <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition-transform">📋</div>
+                <h3 class="text-xl font-bold text-slate-900 mb-2">Auditor</h3>
+                <p class="text-slate-500 text-sm mb-6 flex-grow">Review immutable blockchain transaction records and verify hash-chain integrity.</p>
+                <div class="w-full py-3 bg-slate-50 text-slate-900 rounded-xl font-bold group-hover:bg-blue-600 group-hover:text-white transition-colors">Enter Workspace</div>
+            </a>
+        </div>
+    </section>
+
+    <!-- Architecture Brief (Architecture Placeholder Section) -->
+    <section id="architecture" class="max-w-7xl mx-auto px-6 py-20">
+        <div class="bg-slate-900 rounded-[64px] p-12 md:p-24 text-white space-y-12 overflow-hidden relative">
+            <div class="absolute top-0 right-0 w-96 h-96 bg-blue-600/20 blur-[150px] rounded-full -mr-48 -mt-48"></div>
+            <div class="max-w-3xl space-y-6">
+                <h2 class="text-4xl font-bold leading-tight">Post-Quantum Resilience <br/>Built on Global Standards</h2>
+                <p class="text-slate-400 leading-relaxed">Our multi-layered security architecture integrates NIST-standard lattice cryptography with real-time AI behavioral analysis and distributed ledger technology to create the ultimate banking safe-haven.</p>
+            </div>
+            <div class="grid md:grid-cols-2 gap-12 pt-12 border-t border-slate-800">
+                <div class="flex gap-6">
+                    <div class="text-5xl font-black text-blue-500 opacity-50">01</div>
+                    <div class="space-y-2">
+                        <h4 class="text-lg font-bold">Lattice Cryptography</h4>
+                        <p class="text-slate-400 text-sm">Protects transaction data against both classical and future quantum compute threats using Ed25519 and Dilithium variants.</p>
+                    </div>
+                </div>
+                <div class="flex gap-6">
+                    <div class="text-5xl font-black text-green-500 opacity-50">02</div>
+                    <div class="space-y-2">
+                        <h4 class="text-lg font-bold">EVM Transparency</h4>
+                        <p class="text-slate-400 text-sm">Every high-risk action triggers a smart contract anchor, creating a verifiable and publicly auditable history on the blockchain.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="text-center py-20 text-slate-400 text-xs font-medium uppercase tracking-[0.2em]">
+        © 2026 PQBank Security — Engineering Excellence in Cyber-Finance
+    </footer>
+
+    <script src="/common.js"></script>
+</body>
+</html>

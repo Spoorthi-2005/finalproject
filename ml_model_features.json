@@ -1,0 +1,18 @@
+{
+  "features": [
+    "amount",
+    "frequency_24h",
+    "velocity_score",
+    "location_distance",
+    "geo_location_score",
+    "device_changed",
+    "behavior_score",
+    "transaction_frequency_24h",
+    "time_of_day",
+    "day_of_week",
+    "account_age_days",
+    "previous_fraud_count"
+  ],
+  "model": "RandomForest",
+  "accuracy": 1.0
+}

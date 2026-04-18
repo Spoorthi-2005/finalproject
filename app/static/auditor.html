@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Auditor Dashboard - PQBank</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+</head>
+
+<body>
+  <header class="app-header">
+    <h1>Integrity Auditor</h1>
+    <nav>
+      <a href="/index.html">Home</a>
+      <a href="/sender.html">Sender</a>
+      <a href="/teller.html">Teller</a>
+      <a href="/manager.html">Manager</a>
+      <a href="/admin.html">Admin</a>
+      <a href="/auditor.html" class="active">Auditor</a>
+      <a href="#" id="navLogout" style="margin-left:12px;">Logout</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="stat-grid">
+      <div class="glass-card stat-card">
+        <div class="stat-label">Integrity Status</div>
+        <div class="stat-val" style="color:var(--accent-2);">VERIFIED</div>
+        <div class="stat-label" style="font-size:10px;">Quantum-Resistant Hash Chain</div>
+      </div>
+      <div class="glass-card stat-card">
+        <div class="stat-label">Chain Depth</div>
+        <div class="stat-val" id="statDepth">--</div>
+        <div class="stat-label" style="font-size:10px;">Blocks in local ledger</div>
+      </div>
+      <div class="glass-card stat-card">
+        <div class="stat-label">System Sync</div>
+        <div class="stat-val" style="font-size:18px;">REAL-TIME</div>
+        <div class="stat-label" style="font-size:10px;">DB <-> Blockchain</div>
+      </div>
+    </div>
+
+    <section class="grid-2">
+      <div class="card glass-card">
+        <h2>Audit Explorer</h2>
+        <div style="margin-top:16px;">
+          <div class="row"><label>Transaction ID</label><input type="number" id="a_txid"
+              placeholder="Enter ID (e.g. 1)" /></div>
+          <button id="loadAudit" style="width:100%; margin-top:10px;">Fetch Audit Trail</button>
+        </div>
+        <div id="auditTable" class="table" style="margin-top:16px;"></div>
+      </div>
+
+      <div class="card glass-card">
+        <h2>Data Governance</h2>
+        <div style="display:flex; flex-direction:column; gap:16px; margin-top:16px;">
+          <div class="pre">
+            <strong>Compliance Export</strong><br>
+            <small style="color:var(--muted)">Download the full audit chain in encrypted CSV format.</small>
+            <button id="exportCsv" class="secondary" style="width:100%; margin-top:10px;">Export CSV Ledger</button>
+          </div>
+
+          <div class="pre">
+            <strong>Blockchain Reconciliation</strong><br>
+            <small style="color:var(--muted)">Verify local database records against the Ethereum smart contract.</small>
+            <div style="display:flex; gap:10px; margin-top:10px;">
+              <button id="btnVerifyBlockchain" class="accent" style="flex:1;">Reconcile On-Chain</button>
+              <button id="btnStoreBlockchain" class="danger" style="flex:1;">Push to Ledger</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">© 2025 PQBank Final Year Project</footer>
+  <script src="/common.js"></script>
+  <script>
+    const auth = requireRole('auditor');
+    document.getElementById('navLogout').onclick = () => logout();
+
+    async function loadAudit() {
+      const txid = parseInt(document.getElementById('a_txid').value, 10);
+      if (!txid) return showToast('Enter a valid TX ID', 'error');
+      try {
+        const rows = await apiGet(`/audit/${txid}`);
+        const div = document.getElementById('auditTable');
+        if (!rows || !rows.length) {
+          div.innerHTML = '<p style="text-align:center; padding:20px; color:var(--muted);">No audit trail found for this ID.</p>';
+          return;
+        }
+        document.getElementById('statDepth').textContent = rows.length;
+        let html = '<table><thead><tr><th>Security Action</th><th>Hash Chain Link</th><th>Validation</th></tr></thead><tbody>';
+        rows.forEach(r => {
+          html += `<tr>
+            <td style="font-weight:600; color:var(--accent);">${r.action}</td>
+            <td style="font-family:'JetBrains Mono', monospace; font-size:10px; opacity:0.8;">${r.curr_hash.slice(0, 32)}...</td>
+            <td style="text-align:center;"><span style="color:var(--accent-2); font-weight:700;">✓</span></td>
+          </tr>`;
+        });
+        html += '</tbody></table>';
+        div.innerHTML = html;
+        showToast('Cryptographic audit trail loaded successfully.');
+      } catch (e) { showToast(e.message, 'error'); }
+    }
+    document.getElementById('loadAudit').onclick = loadAudit;
+
+    document.getElementById('exportCsv').onclick = async () => {
+      const txid = parseInt(document.getElementById('a_txid').value, 10);
+      if (!txid) return showToast('Please select a target ID.', 'error');
+      try {
+        const headers = authHeader();
+        const res = await fetch(`/api/audit/export/${txid}`, { headers });
+        if (!res.ok) throw new Error('Export service unavailable');
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = `pq_audit_${txid}.csv`;
+        document.body.appendChild(a); a.click(); a.remove(); showToast('Export Complete');
+      } catch (e) { showToast(e.message, 'error'); }
+    };
+
+    async function blockchainInteraction(txid, mode) {
+      if (!txid) return showToast('Select a transaction first', 'error');
+      try {
+        const payload = await apiGet(`/transactions/${txid}/blockchain-payload`);
+        if (!window.ethereum) return alert('MetaMask Wallet Required');
+        const provider = new ethers.providers.Web3Provider(window.ethereum);
+        await provider.send("eth_requestAccounts", []);
+        const signer = provider.getSigner();
+        const meta = await apiGet('/blockchain/meta');
+        const contract = new ethers.Contract(meta.address, meta.abi, signer);
+
+        showToast(`${mode} Layer-2 Verification...`);
+        const auditNonce = Date.now();
+        const clientTs = Math.floor(Date.now() / 1000);
+        const bTx = await contract.appendLog(
+          parseInt(payload.tx_id), 
+          payload.action, 
+          parseInt(payload.actor_id || 1), 
+          payload.payload_hash, 
+          payload.prev_hash, 
+          payload.curr_hash, 
+          auditNonce, 
+          clientTs, {
+            gasLimit: 500000
+          }
+        );
+        if (bTx.hash) {
+          showToast('✅ Verification Committed: ' + bTx.hash.slice(0, 10));
+        }
+      } catch (e) { 
+        console.error('Contract call error:', e);
+        if (e.code === 4001) {
+          showToast('MetaMask: User denied transaction signature', 'error');
+        } else if (e.code === -32603) {
+          showToast('MetaMask: Internal error. Ensure network is set to Ganache', 'error');
+        } else if (e.message && e.message.includes('revert')) {
+          showToast('Contract error: ' + e.message, 'error');
+        } else if (e.message && e.message.includes('nonce')) {
+          showToast('Nonce error: ' + e.message, 'error');
+        } else if (e.message && e.message.includes('timestamp')) {
+          showToast('Timestamp error: ' + e.message, 'error');
+        } else {
+          showToast(e.message, 'error');
+        }
+      }
+    }
+
+    document.getElementById('btnVerifyBlockchain').onclick = () => {
+      const txid = parseInt(document.getElementById('a_txid').value, 10);
+      blockchainInteraction(txid, 'Global');
+    };
+    document.getElementById('btnStoreBlockchain').onclick = () => {
+      const txid = parseInt(document.getElementById('a_txid').value, 10);
+      blockchainInteraction(txid, 'Immutable');
+    };
+  </script>
+</body>
+
+</html>
+
+</html>

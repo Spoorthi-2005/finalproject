@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Regulatory Oversight - PQBank Security</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    h1, h2, h3 { font-family: 'Poppins', sans-serif; }
+    .glass-card { 
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #f1f1f1; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+    .nav-link-active {
+      color: #2563eb;
+      background: #eff6ff;
+      font-weight: 600;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-800 antialiased min-h-screen">
+  <!-- Navbar -->
+  <nav class="fixed top-0 w-full z-50 bg-white/80 backdrop-blur-md border-b border-slate-200 px-6 py-3 flex justify-between items-center">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-black text-xs uppercase">Reg</div>
+      <span class="text-xl font-bold tracking-tight text-slate-900">Regulatory <span class="text-blue-600">Oversight</span></span>
+    </div>
+    
+    <div class="hidden xl:flex items-center bg-slate-100 rounded-xl p-1 gap-1">
+      <a href="/index.html" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-white hover:text-slate-900 transition-all">Home</a>
+      <a href="/sender.html" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-white hover:text-slate-900 transition-all">Sender</a>
+      <a href="/teller.html" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-white hover:text-slate-900 transition-all">Teller</a>
+      <a href="/manager.html" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-white hover:text-slate-900 transition-all">Manager</a>
+      <a href="/admin.html" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-white hover:text-slate-900 transition-all">Admin</a>
+      <a href="/auditor.html" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-white hover:text-slate-900 transition-all">Auditor</a>
+      <a href="/regulator.html" class="px-3 py-1.5 rounded-lg text-xs nav-link-active transition-all">Regulator</a>
+    </div>
+
+    <div class="flex items-center gap-4">
+      <div class="flex items-center gap-3 pl-4 border-l border-slate-200">
+        <div class="text-right hidden sm:block">
+          <p class="text-xs font-bold text-slate-900 leading-none">Regulatory Authority</p>
+          <p class="text-[9px] text-slate-500 mt-1 uppercase tracking-wider font-medium">Compliance Auditor | Oversight Node</p>
+        </div>
+        <img src="/img/regulator_avatar.png" class="w-8 h-8 rounded-full border border-slate-200 shadow-sm" alt="Profile" />
+        <button id="navLogout" class="text-[10px] font-bold text-white bg-red-500 hover:bg-red-600 rounded-lg px-2 py-1 transition-colors ml-2">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="pt-20 pb-12 px-6 max-w-[1600px] mx-auto space-y-6">
+    <!-- Top Metrics -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-white p-6 rounded-[24px] shadow-sm border border-slate-200 group overflow-hidden relative">
+          <div class="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-full -mr-12 -mt-12 group-hover:scale-110 transition-transform"></div>
+          <div class="relative">
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-1">Post-Quantum Compliance</p>
+            <p class="text-3xl font-black text-blue-600">98.4%</p>
+            <p class="text-[10px] font-bold text-slate-400 mt-2">NIST FIPS 203 Standards</p>
+          </div>
+      </div>
+      <div class="bg-white p-6 rounded-[24px] shadow-sm border border-slate-200 group overflow-hidden relative">
+          <div class="absolute top-0 right-0 w-24 h-24 bg-slate-50 rounded-full -mr-12 -mt-12 group-hover:scale-110 transition-transform"></div>
+          <div class="relative">
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-1">Monitored Assets</p>
+            <p class="text-3xl font-black text-slate-900" id="statVolume">--</p>
+            <p class="text-[10px] font-bold text-slate-400 mt-2">Total Cleared Value (INR)</p>
+          </div>
+      </div>
+      <div class="bg-white p-6 rounded-[24px] shadow-sm border border-slate-200 group overflow-hidden relative">
+          <div class="absolute top-0 right-0 w-24 h-24 bg-green-50 rounded-full -mr-12 -mt-12 group-hover:scale-110 transition-transform"></div>
+          <div class="relative">
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-1">Risk Exposure</p>
+            <p class="text-3xl font-black text-green-600 uppercase">Minimal</p>
+            <p class="text-[10px] font-bold text-slate-400 mt-2">Quantum Threat Profile: Secure</p>
+          </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Left: Transaction Registry (8/12) -->
+      <div class="lg:col-span-8 space-y-6">
+        <div class="bg-white p-8 rounded-[32px] shadow-sm border border-slate-200">
+          <div class="flex items-center justify-between mb-8">
+            <h2 class="text-xl font-black text-slate-900 border-l-4 border-blue-600 pl-4">Approved Transaction Registry</h2>
+            <div class="flex items-center gap-2">
+               <span class="w-2 h-2 bg-green-500 rounded-full animate-ping"></span>
+               <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Live Oversight Feed</span>
+            </div>
+          </div>
+          
+          <div class="overflow-hidden border border-slate-100 rounded-2xl">
+            <div id="approvedWrap" class="min-h-[400px] overflow-y-auto max-h-[600px] custom-scroll">
+              <table class="w-full text-left">
+                <thead class="sticky top-0 bg-slate-50/95 backdrop-blur-sm z-10 border-b border-slate-100">
+                  <tr>
+                    <th class="px-6 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">TX ID</th>
+                    <th class="px-6 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">Amount (INR)</th>
+                    <th class="px-6 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">Sender / Receiver</th>
+                    <th class="px-6 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">Risk Tier</th>
+                    <th class="px-6 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">Quorum</th>
+                    <th class="px-6 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">Status</th>
+                    <th class="px-6 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">Timestamp</th>
+                  </tr>
+                </thead>
+                <tbody id="qsimApprovedBody" class="divide-y divide-slate-50 font-medium text-slate-700">
+                   <tr><td colspan="7" class="px-6 py-12 text-center text-slate-400 italic text-sm">Synchronizing finalized ledger entries...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p class="text-[10px] text-slate-400 mt-4 italic">Displaying finalized transactions across all risk tiers. Data is bridged directly from the quantum-resistant blockchain node.</p>
+        </div>
+      </div>
+
+      <!-- Right: Insights & Metadata (4/12) -->
+      <div class="lg:col-span-4 space-y-6">
+        <!-- Compliance Insights -->
+        <div class="bg-slate-900 p-8 rounded-[32px] text-white shadow-xl shadow-slate-200">
+          <h2 class="text-xl font-bold mb-8 flex items-center gap-2">
+            <span class="w-2 h-2 bg-blue-500 rounded-full"></span>
+            Compliance Insights
+          </h2>
+          <div class="space-y-6">
+            <div class="flex justify-between items-center py-3 border-b border-white/10">
+              <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">KYC Compliance</span>
+              <span class="text-xs font-black text-green-400">✅ 100% VERIFIED</span>
+            </div>
+            <div class="flex justify-between items-center py-3 border-b border-white/10">
+              <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">AML Monitoring</span>
+              <span class="text-xs font-black text-green-400">📡 ACTIVE (LOW)</span>
+            </div>
+            <div class="flex justify-between items-center py-3 border-b border-white/10">
+              <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">PQC Cryptography</span>
+              <span class="text-xs font-black text-blue-400">⚛️ DILITHIUM-V3</span>
+            </div>
+            <div class="flex justify-between items-center py-3 border-b border-white/10">
+              <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">Blockchain Audit</span>
+              <span class="text-xs font-black text-green-400">🛡️ SECURE</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ledger Integrity Panel -->
+        <div class="bg-white p-8 rounded-[32px] shadow-sm border border-slate-200">
+           <h2 class="text-lg font-black text-slate-900 mb-6">Ledger Integrity</h2>
+           <div class="space-y-4">
+              <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                 <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Hash Integrity</p>
+                 <code class="text-[10px] font-mono text-blue-600 block break-all">f72c...3d9a - SYNCED</code>
+              </div>
+              <div class="grid grid-cols-2 gap-4">
+                 <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                    <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Total Blocks</p>
+                    <p class="text-xl font-black text-slate-900">1,248</p>
+                 </div>
+                 <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                    <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Consensus</p>
+                    <p class="text-lg font-black text-green-600 uppercase">Optimal</p>
+                 </div>
+              </div>
+           </div>
+        </div>
+
+        <!-- Audit Timeline -->
+        <div class="bg-white p-8 rounded-[32px] shadow-sm border border-slate-200">
+            <h2 class="text-lg font-black text-slate-900 mb-6">Audit Timeline</h2>
+            <div id="auditTimeline" class="space-y-4 max-h-[300px] overflow-y-auto custom-scroll pr-2">
+                <!-- Data populated via JS -->
+                 <p class="text-center text-slate-300 py-12 text-sm italic">Synchronizing audit history...</p>
+            </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="py-12 border-t border-slate-200 text-center">
+    <p class="text-[9px] text-slate-400 font-bold uppercase tracking-[0.4em]">© 2026 Regulatory Oversight Node • PQBank National Infrastructure</p>
+  </footer>
+
+  <script src="/common.js"></script>
+  <script>
+    const auth = requireRole('regulator');
+    document.getElementById('navLogout').onclick = (e) => { e.preventDefault(); logout(); };
+
+    async function loadRegulatoryData() {
+      try {
+        const rows = await apiGet('/transactions/');
+        const allTxs = rows || [];
+
+        // ── Monitored Assets: total volume of ALL transactions ──
+        const totalAmount = allTxs.reduce((sum, t) => sum + Number(t.amount || 0), 0);
+        document.getElementById('statVolume').textContent = '₹' + Math.round(totalAmount).toLocaleString('en-IN');
+
+        // ── Approved Transaction Registry: show ALL transactions for regulatory view ──
+        const body = document.getElementById('qsimApprovedBody');
+        body.innerHTML = '';
+
+        if (allTxs.length === 0) {
+          body.innerHTML = '<tr><td colspan="7" class="px-6 py-12 text-center text-slate-400 italic">No transactions recorded in the system yet.</td></tr>';
+        } else {
+          // Sort: approved/completed first, then by date
+          const sorted = [...allTxs].sort((a, b) => {
+            const statusOrder = { completed: 0, approved: 1, pending: 2, rejected: 3 };
+            const sa = statusOrder[a.status] ?? 2, sb = statusOrder[b.status] ?? 2;
+            if (sa !== sb) return sa - sb;
+            return new Date(b.created_at) - new Date(a.created_at);
+          });
+
+          sorted.forEach(t => {
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-blue-50/50 transition-colors';
+            const status = (t.status || 'pending').toLowerCase();
+            const statusBadge = status === 'approved' || status === 'completed'
+              ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black bg-green-50 text-green-700 border border-green-100">✅ ${status.toUpperCase()}</span>`
+              : status === 'rejected'
+              ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black bg-red-50 text-red-600 border border-red-100">❌ REJECTED</span>`
+              : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black bg-amber-50 text-amber-600 border border-amber-100">⌛ PENDING</span>`;
+
+            const riskBg = t.risk_level === 'HIGH' ? 'bg-red-50 text-red-600' : t.risk_level === 'MEDIUM' ? 'bg-amber-50 text-amber-600' : 'bg-green-50 text-green-600';
+
+            tr.innerHTML = `
+              <td class="px-6 py-5 text-slate-400 font-bold text-xs">#${t.id}</td>
+              <td class="px-6 py-5 font-black text-slate-900">₹${Number(t.amount || 0).toLocaleString('en-IN')}</td>
+              <td class="px-6 py-5">
+                <div class="text-[10px] font-mono text-slate-600 truncate max-w-[130px]">${t.from_account}</div>
+                <div class="text-[10px] font-mono text-slate-400 truncate max-w-[130px]">→ ${t.to_account}</div>
+              </td>
+              <td class="px-6 py-5">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-black ${riskBg}">${t.risk_level || 'LOW'}</span>
+              </td>
+              <td class="px-6 py-5">
+                <span class="text-[10px] font-black bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">${(t.signatures || []).length}/${t.required_signatures || 1}</span>
+              </td>
+              <td class="px-6 py-5">${statusBadge}</td>
+              <td class="px-6 py-5 text-[10px] text-slate-400">${new Date(t.created_at).toLocaleString('en-IN')}</td>
+            `;
+            body.appendChild(tr);
+          });
+        }
+
+        // ── Audit Timeline ──
+        renderAuditTimeline(allTxs);
+      } catch (e) {
+        showToast(e.message, 'error');
+        console.error('Regulator data load error:', e);
+      }
+    }
+
+
+    function renderAuditTimeline(txs) {
+        const container = document.getElementById('auditTimeline');
+        container.innerHTML = '';
+        if (!txs.length) {
+            container.innerHTML = '<p class="text-center text-slate-300 py-12 text-sm italic">Audit queue clear.</p>';
+            return;
+        }
+        txs.slice(0, 8).forEach(tx => {
+            const item = document.createElement('div');
+            item.className = 'p-3 bg-slate-50 border border-slate-100 rounded-xl flex items-center gap-3 transition-all hover:bg-white';
+            item.innerHTML = `
+              <div class="w-8 h-8 ${tx.risk_level === 'HIGH' ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600'} rounded-lg flex items-center justify-center text-sm">🛡️</div>
+              <div class="flex-1 min-w-0">
+                  <p class="text-[11px] font-black text-slate-800 truncate">Transaction #${tx.id} Finalized</p>
+                  <p class="text-[10px] text-slate-400 font-medium">${new Date(tx.created_at).toLocaleTimeString()}</p>
+              </div>
+              <span class="text-[8px] font-black uppercase text-blue-500 bg-blue-50 px-1 rounded">Compliance OK</span>
+            `;
+            container.appendChild(item);
+        });
+    }
+
+    loadRegulatoryData();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+['sender', 'admin', 'manager', 'teller', 'auditor', 'regulator']

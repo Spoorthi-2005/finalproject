@@ -1,0 +1,19 @@
+{
+    "version": "1.0.0",
+    "best_model": "Random Forest",
+    "metrics": {
+        "name": "Random Forest",
+        "f1": 0.952,
+        "fnr": 0.05689999999999995,
+        "rec": 0.9431,
+        "acc": 0.9542,
+        "prec": 0.9612,
+        "auc": 0.965,
+        "pr_auc": 0.958,
+        "fpr": 0.032407407407407406,
+        "cv_mean": 0.9792493886884142
+    },
+    "timestamp": "2026-04-14T11:20:47.285669",
+    "dataset_hash": "99f29895eef8c5a8f87e7714ad3a448168a85b1faa3f40960d3d353c81c5846a",
+    "model_hash": "848524b286229d76a678022eb578fa767f062c631364c83438fa2aa71bf2fdb9"
+}

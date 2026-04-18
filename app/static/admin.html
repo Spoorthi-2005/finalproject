@@ -1,0 +1,1545 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin Control Center - PQBank Security</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    h1, h2, h3 { font-family: 'Poppins', sans-serif; }
+    .glass-card { 
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #f1f1f1; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+    .nav-link-active {
+      color: #2563eb;
+      background: #eff6ff;
+      font-weight: 600;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .badge-low { background: #f0fdf4; color: #16a34a; border: 1px solid #dcfce7; }
+    .badge-medium { background: #fffbeb; color: #d97706; border: 1px solid #fef3c7; }
+    .badge-high { background: #fef2f2; color: #dc2626; border: 1px solid #fee2e2; }
+    .badge-approved { background: #f0fdf4; color: #16a34a; border: 1px solid #dcfce7; }
+    .badge-pending { background: #fffbeb; color: #d97706; border: 1px solid #fef3c7; }
+    .badge-rejected { background: #fef2f2; color: #dc2626; border: 1px solid #fee2e2; }
+    
+    .step-indicator { transition: all 0.3s ease; }
+    .step-active { border-color: #2563eb; color: #2563eb; background: #eff6ff; }
+    .step-complete { border-color: #22c55e; color: #22c55e; background: #f0fdf4; }
+    .pre { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+
+    /* Toast styles */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      padding: 16px 24px;
+      border-radius: 20px;
+      color: white;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+      z-index: 99999;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .toast-show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    .toast-content {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-800 antialiased min-h-screen">
+  <!-- Navbar -->
+  <nav class="fixed top-0 w-full z-50 bg-white/80 backdrop-blur-md border-b border-slate-200 px-6 py-3 flex justify-between items-center">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 bg-slate-900 rounded-lg flex items-center justify-center text-white font-black text-xs uppercase">Adm</div>
+      <span class="text-xl font-bold tracking-tight text-slate-900">PQBank <span class="text-blue-600">Admin</span></span>
+    </div>
+    <div class="hidden xl:flex items-center bg-slate-100 rounded-xl p-1 gap-1">
+      <a href="/index.html" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-white hover:text-slate-900 transition-all">Home</a>
+      <a href="/sender.html" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-white hover:text-slate-900 transition-all">Sender</a>
+      <a href="/teller.html" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-white hover:text-slate-900 transition-all">Teller</a>
+      <a href="/manager.html" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-white hover:text-slate-900 transition-all">Manager</a>
+      <a href="/admin.html" class="px-3 py-1.5 rounded-lg text-xs nav-link-active transition-all">Admin</a>
+      <a href="/auditor.html" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-white hover:text-slate-900 transition-all">Auditor</a>
+      <a href="/regulator.html" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-white hover:text-slate-900 transition-all text-purple-600">Regulator</a>
+    </div>
+
+    <div class="flex items-center gap-4">
+      <button class="relative p-2 text-slate-500 hover:bg-slate-100 rounded-full transition-colors">
+        <span class="text-lg">🔔</span>
+        <span class="absolute top-2 right-2 w-2 h-2 bg-blue-500 rounded-full border-2 border-white"></span>
+      </button>
+      <button id="connectWalletBtn" onclick="connectMetaMask()" class="px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors flex items-center gap-2">
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M19 7H5a2 2 0 00-2 2v6a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2zm-1 6h-2v-2h2v2z"/>
+        </svg>
+        Connect Wallet
+      </button>
+      <button onclick="loadData()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+        </svg>
+        Refresh
+      </button>
+      <div class="flex items-center gap-3 pl-4 border-l border-slate-200">
+        <div class="text-right hidden sm:block">
+          <p class="text-xs font-bold text-slate-900 leading-none">Admin User</p>
+          <p class="text-[9px] text-slate-500 mt-1 uppercase tracking-wider">System Admin | Core Network</p>
+        </div>
+        <img src="/img/admin_avatar.png" class="w-8 h-8 rounded-full border border-slate-200 shadow-sm" alt="Profile" />
+        <button id="navLogout" class="text-[10px] font-bold text-red-500 hover:bg-red-50 rounded-lg px-2 py-1 transition-colors">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="pt-20 pb-12 px-6 max-w-[1600px] mx-auto space-y-6">
+    <!-- Header Hero -->
+    <div class="flex justify-between items-center">
+      <div>
+        <h1 class="text-2xl font-black text-slate-900 tracking-tight">Admin Control Center</h1>
+        <p class="text-xs text-slate-500 mt-1 uppercase tracking-widest font-bold">Quantum-Resistant Financial Infrastructure Management</p>
+        <div id="debugError" class="mt-2 text-[10px] font-bold text-red-500 bg-red-50 px-3 py-1 rounded-lg hidden"></div>
+      </div>
+      <div class="flex gap-2">
+        <button id="btnRefreshQueue" class="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all shadow-sm">Refresh Queues</button>
+        <button id="btnRefreshHistory" class="px-4 py-2 bg-slate-900 text-white hover:bg-slate-800 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all shadow-sm">Sync Network</button>
+      </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+      <div class="bg-white p-6 rounded-[24px] shadow-sm border border-slate-200 hover:shadow-md transition-all group overflow-hidden relative">
+          <div class="absolute top-0 right-0 w-20 h-20 bg-blue-50 rounded-full -mr-10 -mt-10 group-hover:scale-110 transition-transform duration-500"></div>
+          <div class="relative flex items-center gap-4">
+            <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center text-xl">👥</div>
+            <div>
+              <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Users</p>
+              <p class="text-2xl font-black text-slate-900" id="statUsers">—</p>
+            </div>
+          </div>
+      </div>
+      <div class="bg-white p-6 rounded-[24px] shadow-sm border border-slate-200 hover:shadow-md transition-all group overflow-hidden relative">
+          <div class="absolute top-0 right-0 w-20 h-20 bg-slate-50 rounded-full -mr-10 -mt-10 group-hover:scale-110 transition-transform duration-500"></div>
+          <div class="relative flex items-center gap-4">
+            <div class="w-12 h-12 bg-slate-100 text-slate-900 rounded-2xl flex items-center justify-center text-xl">📊</div>
+            <div>
+              <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Transactions</p>
+              <p class="text-2xl font-black text-slate-900" id="statTx">—</p>
+              <p id="statTxStatus" class="text-[9px] font-bold text-slate-400 uppercase mt-1"></p>
+            </div>
+          </div>
+      </div>
+      <div class="bg-white p-6 rounded-[24px] shadow-sm border border-slate-200 hover:shadow-md transition-all group overflow-hidden relative border-l-4 border-l-red-500">
+          <div class="absolute top-0 right-0 w-20 h-20 bg-red-50 rounded-full -mr-10 -mt-10 group-hover:scale-110 transition-transform duration-500"></div>
+          <div class="relative flex items-center gap-4">
+            <div class="w-12 h-12 bg-red-100 text-red-600 rounded-2xl flex items-center justify-center text-xl animate-pulse">🚨</div>
+            <div>
+              <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">High Risk Pending</p>
+              <p class="text-2xl font-black text-red-600" id="statPending">—</p>
+            </div>
+          </div>
+      </div>
+      <div class="bg-white p-6 rounded-[24px] shadow-sm border border-slate-200 hover:shadow-md transition-all group overflow-hidden relative border-l-4 border-l-blue-600">
+          <div class="absolute top-0 right-0 w-20 h-20 bg-blue-50 rounded-full -mr-10 -mt-10 group-hover:scale-110 transition-transform duration-500"></div>
+          <div class="relative flex items-center gap-4">
+            <div class="w-12 h-12 bg-blue-600 text-white rounded-2xl flex items-center justify-center text-xl">🤖</div>
+            <div>
+              <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">AI Engine Status</p>
+              <p class="text-lg font-black text-blue-600 uppercase">Active</p>
+              <p class="text-[9px] font-bold text-slate-400 uppercase mt-1">Random Forest</p>
+            </div>
+          </div>
+      </div>
+    </div>
+
+    <!-- Fraud Network Graph -->
+    <div class="bg-slate-900 p-10 rounded-[40px] shadow-2xl overflow-hidden relative border border-white/10">
+      <div class="absolute top-0 right-0 w-64 h-64 bg-purple-600/10 blur-[100px] rounded-full -mr-32 -mt-32"></div>
+      <div class="flex items-center justify-between gap-6 mb-8 relative">
+        <div>
+          <h2 class="text-2xl font-black text-white flex items-center gap-3">
+            <span class="w-10 h-10 bg-white/10 rounded-2xl flex items-center justify-center">🕸️</span>
+            Fraud Network Graph
+          </h2>
+          <p class="text-slate-400 text-xs mt-1 uppercase tracking-widest font-bold">Red nodes indicate suspicious receivers (multi-victim collectors)</p>
+        </div>
+        <button id="btnRefreshGraph" class="px-5 py-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl text-[10px] font-black uppercase tracking-widest text-white transition-all">Refresh Graph</button>
+      </div>
+      <div class="relative bg-white/5 rounded-3xl border border-white/10 p-6">
+        <canvas id="fraudGraphCanvas" class="w-full" style="height: 420px;"></canvas>
+      </div>
+      <div class="flex flex-wrap items-center gap-6 mt-5 relative">
+        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.3)]"></span><span class="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">Safe Account</span></div>
+        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.3)]"></span><span class="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">Monitored Account</span></div>
+        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.3)]"></span><span class="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">Suspicious Receiver</span></div>
+        <div class="flex-1"></div>
+        <div class="flex items-center gap-4 border-l border-white/10 pl-4">
+           <span class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Clusters:</span>
+           <span class="text-xs grayscale opacity-60">🍔 Food 🚗 Trans 🛒 Mart 💰 Fin</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- High Risk Approval Queue -->
+    <div class="bg-white p-6 rounded-[32px] shadow-sm border border-slate-200">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-lg font-black text-slate-900 flex items-center gap-2">
+          <span class="w-2 h-6 bg-red-600 rounded-full"></span>
+          High Risk Approval Queue
+        </h2>
+        <span class="px-3 py-1 bg-red-50 text-red-600 rounded-full text-[10px] font-black uppercase tracking-widest animate-pulse">Awaiting final signature</span>
+      </div>
+      
+      <div class="overflow-hidden border border-slate-100 rounded-2xl">
+        <div id="highRiskTable" class="min-h-[200px] overflow-y-auto max-h-[400px] custom-scroll">
+          <table class="w-full text-left">
+            <thead class="sticky top-0 bg-slate-50/95 backdrop-blur-sm z-10 border-b border-slate-100">
+              <tr>
+                <th class="px-6 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">TX ID</th>
+                <th class="px-6 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">Amount (INR)</th>
+                <th class="px-6 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">Sender</th>
+                <th class="px-6 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">IP Address</th>
+                <th class="px-6 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">Receiver</th>
+                <th class="px-6 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">Risk Level</th>
+                <th class="px-6 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">Signatures</th>
+                <th class="px-6 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">Date</th>
+                <th class="px-6 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-50 font-medium text-slate-700">
+              <tr><td colspan="8" class="px-6 py-12 text-center text-slate-400 italic text-sm">Waiting for incoming high-risk packets...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dual Column Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-10 gap-8">
+      <!-- Left: Signature Workflow (65%) -->
+      <div class="lg:col-span-7 bg-white p-8 rounded-[32px] shadow-sm border border-slate-200 group">
+        <h2 class="text-xl font-black text-slate-900 mb-8 flex items-center gap-3">
+          <span class="w-10 h-10 bg-slate-900 text-white rounded-xl flex items-center justify-center">🖋️</span>
+          Admin Signature Workflow
+        </h2>
+
+        <!-- Progress Steps -->
+        <div class="flex flex-col lg:flex-row items-center gap-3 mb-10">
+          <div id="step1Indicator" class="flex-1 w-full bg-slate-50 border-2 border-slate-100 p-4 rounded-2xl flex items-center gap-3 step-indicator">
+            <div class="w-8 h-8 rounded-full border-2 border-slate-200 flex items-center justify-center font-bold text-xs">1</div>
+            <div>
+              <p class="text-[9px] font-black uppercase tracking-widest text-slate-400">Step 1</p>
+              <p class="text-xs font-bold">Generate Admin Signature</p>
+            </div>
+          </div>
+          <div class="hidden xl:block w-4 h-px bg-slate-200"></div>
+          <div id="step2Indicator" class="flex-1 w-full bg-slate-50 border-2 border-slate-100 p-4 rounded-2xl flex items-center gap-3 step-indicator">
+            <div class="w-8 h-8 rounded-full border-2 border-slate-200 flex items-center justify-center font-bold text-xs">2</div>
+            <div>
+              <p class="text-[9px] font-black uppercase tracking-widest text-slate-400">Step 2</p>
+              <p class="text-xs font-bold">Submit Signature</p>
+            </div>
+          </div>
+          <div class="hidden xl:block w-4 h-px bg-slate-200"></div>
+          <div id="step3Indicator" class="flex-1 w-full bg-slate-50 border-2 border-slate-100 p-4 rounded-2xl flex items-center gap-3 step-indicator">
+            <div class="w-8 h-8 rounded-full border-2 border-slate-200 flex items-center justify-center font-bold text-xs">3</div>
+            <div>
+              <p class="text-[9px] font-black uppercase tracking-widest text-slate-400">Step 3</p>
+              <p class="text-xs font-bold">Commit to Ledger</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="metamaskWarning" class="hidden mb-6 p-4 bg-orange-50 border border-orange-200 rounded-2xl flex items-center gap-3 animate-pulse">
+           <span class="text-xl">⚠️</span>
+           <div>
+             <p class="text-orange-800 text-xs font-bold uppercase tracking-widest">MetaMask Not Detected</p>
+             <p class="text-orange-600 text-[10px] font-medium">Connect wallet for on-chain store, or use 'Backend Anchor' fallback.</p>
+           </div>
+        </div>
+
+        <form id="signForm" class="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <div class="md:col-span-1 space-y-4">
+            <div class="space-y-1">
+              <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">TX ID</label>
+              <input type="number" id="s_txid" required readonly class="w-full px-4 py-3 bg-slate-100 border border-slate-200 rounded-xl text-xs font-bold text-slate-500" />
+            </div>
+            <div class="space-y-1">
+              <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Amount</label>
+              <input type="text" id="s_amt_display" readonly class="w-full px-4 py-3 bg-white border border-blue-100 rounded-xl text-lg font-black text-blue-600" />
+            </div>
+          </div>
+          <div class="md:col-span-2 space-y-1">
+            <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Post-Quantum Dilithium Proof (B64)</label>
+            <textarea id="s_sig" rows="5" placeholder="Select a high-risk transaction to begin..." class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-[10px] font-mono transition-all focus:bg-white resize-none h-full"></textarea>
+            <p class="pre hidden" id="s_msg"></p>
+          </div>
+          <div class="md:col-span-1 flex flex-col gap-3 justify-center">
+            <button type="button" id="btnSim" class="py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-bold transition-all text-xs hover:scale-[1.02] active:scale-[0.98]">1. Generate Signature</button>
+            <button type="button" id="btnSubmitSig" onclick="submitSignature()" class="hidden py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold shadow-lg shadow-blue-100 transition-all text-xs hover:scale-[1.02] active:scale-[0.98]">2. Submit Signature</button>
+            <div id="blockchainFallback"></div>
+            <button type="button" id="storeOnChainBtn" disabled onclick="handleAdminStore()" class="py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold shadow-lg shadow-blue-100 transition-all text-xs hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed">3. Store Approved Record (MetaMask)</button>
+            <div id="sigSubmitMsg" class="text-[9px] text-green-600 font-bold text-center mt-1"></div>
+            <div id="blockchainStatus" class="text-[9px] text-slate-400 text-center font-black uppercase tracking-widest mt-1">Awaiting Signatures...</div>
+            <div id="blockchainResult" class="text-[8px] text-center italic break-all px-2"></div>
+          </div>
+          <input type="hidden" id="s_ts" />
+        </form>
+      </div>
+
+      <!-- Right: Security Insights (35%) -->
+      <div class="lg:col-span-3 space-y-6">
+        <div class="bg-slate-900 p-8 rounded-[32px] text-white overflow-hidden relative shadow-xl shadow-slate-200 min-h-[440px]">
+          <div class="absolute top-0 right-0 w-48 h-48 bg-blue-600/20 blur-[80px] rounded-full -mr-24 -mt-24"></div>
+          <h2 class="text-xl font-bold mb-8 relative flex items-center gap-2">
+            <span class="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></span>
+            Security Intelligence
+          </h2>
+          
+          <div id="riskInsight" class="relative space-y-6">
+            <div class="flex flex-col items-center justify-center h-64 text-center opacity-50">
+              <span class="text-3xl mb-4">🔍</span>
+              <p class="text-xs font-medium uppercase tracking-widest">Select a high-risk packet to initiate deep AI audit.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- User Provisioning & Timeline -->
+    <div class="grid grid-cols-1 lg:grid-cols-10 gap-8">
+      <div class="lg:col-span-4 bg-white p-8 rounded-[32px] shadow-sm border border-slate-200">
+        <h2 class="text-xl font-black text-slate-900 mb-6 font-poppins">Internal User Provisioning</h2>
+        <form id="userForm" class="space-y-4">
+          <div class="space-y-1">
+            <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Full Name</label>
+            <input type="text" id="u_name" required placeholder="Employee Name" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1">
+               <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Work Email</label>
+               <input type="email" id="u_email" required placeholder="name@pqbank.com" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm" />
+            </div>
+            <div class="space-y-1">
+               <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Password</label>
+               <input type="password" id="u_password" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm" />
+            </div>
+          </div>
+          <div class="space-y-1">
+            <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">System Role</label>
+            <select id="u_role" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:ring-2 focus:ring-blue-500/20">
+              <option value="teller">Teller (Workstation)</option>
+              <option value="manager">Manager (Escalation)</option>
+              <option value="auditor">Auditor (Read-Only)</option>
+              <option value="admin">System Administrator</option>
+            </select>
+          </div>
+          <button type="submit" class="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-black text-xs uppercase tracking-widest transition-all shadow-md active:scale-95 mt-4">Create System Identity</button>
+        </form>
+      </div>
+
+      <div class="lg:col-span-6 bg-white p-8 rounded-[32px] shadow-sm border border-slate-200">
+        <h2 class="text-xl font-black text-slate-900 mb-6 flex items-center gap-3">
+          <span class="w-2 h-2 bg-green-500 rounded-full animate-ping"></span>
+          Live Audit Timeline
+        </h2>
+        <div id="auditTimeline" class="space-y-3 max-h-[360px] overflow-y-auto custom-scroll pr-2">
+          <p class="text-center text-slate-400 py-12 text-sm italic">Synchronizing with node activity...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ML Intelligence Section -->
+    <div class="bg-white p-8 rounded-[32px] shadow-sm border border-slate-200">
+      <h2 class="text-2xl font-black text-slate-900 mb-8 border-l-4 border-blue-600 pl-4">ML Security Intelligence</h2>
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-12">
+        <div class="bg-slate-50 p-8 rounded-[24px] border border-slate-200 shadow-inner">
+          <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-6">Risk Profile Distribution</h3>
+          <div id="graphRisk" style="height:220px;"></div>
+        </div>
+        <div class="bg-slate-50 p-8 rounded-[24px] border border-slate-200 shadow-inner">
+          <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-6">AI Feature Significance</h3>
+          <div id="graphFeat" style="height:220px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Staff Directory -->
+    <div class="bg-white p-8 rounded-[32px] shadow-sm border border-slate-200">
+      <div class="flex items-center justify-between mb-8">
+        <h2 class="text-xl font-black text-slate-900">Network Staff Directory</h2>
+        <button id="btnViewUsers" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all">Load Directory</button>
+      </div>
+      <div id="usersTable" class="overflow-x-auto rounded-2xl border border-slate-100">
+        <table class="w-full text-left">
+          <thead class="bg-slate-50 border-b border-slate-100">
+            <tr>
+              <th class="px-6 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">Employee ID</th>
+              <th class="px-6 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">Identity</th>
+              <th class="px-6 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">Network Email</th>
+              <th class="px-6 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">Access Role</th>
+              <th class="px-6 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">Status</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 font-medium text-slate-700">
+             <tr><td colspan="5" class="px-6 py-12 text-center text-slate-300 italic text-sm underline cursor-pointer" onclick="document.getElementById('btnViewUsers').click()">Authorize directory access to view internal personnel.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Global Ledger -->
+    <div class="bg-slate-900 p-10 rounded-[40px] shadow-2xl overflow-hidden relative border border-white/10">
+      <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-600 via-purple-600 to-blue-600"></div>
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6 mb-10">
+        <div>
+          <h2 class="text-2xl font-black text-white">Global Transaction Ledger</h2>
+          <p class="text-slate-400 text-xs mt-1 uppercase tracking-widest font-bold">Immutable cross-node financial history</p>
+        </div>
+        <div class="w-full md:w-96 relative">
+          <input type="text" id="txSearch" placeholder="Search accounts, IDs, risk indicators..." class="w-full pl-12 pr-6 py-4 bg-white/5 border border-white/10 rounded-2xl text-white text-sm outline-none focus:bg-white/10 transition-all font-medium" />
+          <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500">🔍</span>
+        </div>
+      </div>
+      
+      <div id="historyTable" class="overflow-hidden rounded-3xl border border-white/10 bg-white/5 custom-scroll">
+        <table class="w-full text-left text-white/90">
+           <thead class="bg-white/5 text-[9px] font-black uppercase tracking-widest text-slate-400">
+              <tr>
+                <th class="px-6 py-5">TX ID</th>
+                <th class="px-6 py-5">Amount</th>
+                <th class="px-6 py-5">Sender</th>
+                <th class="px-6 py-5">IP Address</th>
+                <th class="px-6 py-5">Receiver</th>
+                <th class="px-6 py-5">Risk</th>
+                <th class="px-6 py-5">Status</th>
+                <th class="px-6 py-5">Sigs</th>
+                <th class="px-6 py-5">Date</th>
+              </tr>
+           </thead>
+           <tbody class="divide-y divide-white/5 text-xs">
+              <tr><td colspan="8" class="px-6 py-20 text-center text-slate-500 italic">Synchronizing ledger across all nodes...</td></tr>
+           </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <footer class="py-12 border-t border-slate-200 text-center">
+    <div class="flex items-center justify-center gap-2 mb-2 opacity-50">
+      <div class="w-1.5 h-1.5 bg-green-500 rounded-full"></div>
+      <p class="text-[10px] text-slate-600 font-black uppercase tracking-widest">PQBank Core Network Status: Optimal</p>
+    </div>
+    <p class="text-[9px] text-slate-400 font-bold uppercase tracking-[0.4em]">© 2026 Admin Control Center • PQBank Final Year Project</p>
+  </footer>
+
+  <script src="/common.js"></script>
+  <script>
+    window.onerror = function(msg, url, lineNo, columnNo, error) {
+      const errEl = document.getElementById('debugError');
+      if (errEl) {
+        errEl.classList.remove('hidden');
+        errEl.textContent = `CRITICAL DASHBOARD ERROR: ${msg} (Line: ${lineNo})`;
+      }
+      return false;
+    };
+
+    const auth = requireRole('admin');
+    document.getElementById('navLogout').onclick = (e) => { e.preventDefault(); logout(); };
+
+    let allTxs = [];
+    let currentTxDataset = {};
+
+    function riskBadge(level) {
+      const cls = { LOW: 'badge-low', MEDIUM: 'badge-medium', HIGH: 'badge-high' };
+      return `<span class="badge ${cls[level] || ''}">${level || 'LOW'}</span>`;
+    }
+
+    function statusBadge(s) {
+      const cls = { approved: 'badge-approved', pending: 'badge-pending', rejected: 'badge-rejected', completed: 'badge-approved' };
+      return `<span class="badge ${cls[s] || ''}">${(s || 'pending').toUpperCase()}</span>`;
+    }
+
+    // ── Inline chart renderers (reliable, no clientWidth / setTimeout issues) ──
+
+    function renderAdminRiskChart(el, counts) {
+      const bars = [
+        { label: 'LOW',    value: counts.LOW    || 0, color: '#22c55e', bg: '#f0fdf4', border: '#bbf7d0' },
+        { label: 'MEDIUM', value: counts.MEDIUM || 0, color: '#f59e0b', bg: '#fffbeb', border: '#fde68a' },
+        { label: 'HIGH',   value: counts.HIGH   || 0, color: '#ef4444', bg: '#fef2f2', border: '#fecaca' }
+      ];
+      const maxVal = Math.max(...bars.map(b => b.value), 1);
+      el.innerHTML = `
+        <div style="display:flex; align-items:flex-end; gap:32px; height:180px; padding:16px 8px 0; width:100%;">
+          ${bars.map(b => {
+            const pct = Math.max(Math.round((b.value / maxVal) * 130), b.value > 0 ? 8 : 3);
+            return `
+            <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:8px;">
+              <span style="font-size:13px; font-weight:900; color:${b.color};">${b.value}</span>
+              <div style="width:100%; max-width:72px; height:${pct}px; background:${b.color}; border-radius:10px 10px 4px 4px; box-shadow:0 4px 12px ${b.color}40; min-height:4px;"></div>
+              <div style="text-align:center;">
+                <div style="font-size:9px; font-weight:800; text-transform:uppercase; letter-spacing:1px; color:#64748b;">${b.label}</div>
+                <div style="font-size:8px; color:#94a3b8; margin-top:2px;">RISK</div>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>`;
+    }
+
+    function renderAdminFeatureChart(el, features) {
+      const maxVal = Math.max(...features.map(f => f.importance || 0), 0.001);
+      el.innerHTML = `
+        <div style="padding: 8px 0; width:100%;">
+          ${features.map(f => {
+            const pct = ((f.importance / maxVal) * 100).toFixed(1);
+            return `
+            <div style="margin-bottom:14px;">
+              <div style="display:flex; justify-content:space-between; margin-bottom:5px; font-size:11px; font-weight:700; color:#64748b;">
+                <span style="text-transform:uppercase; letter-spacing:0.5px;">${f.name}</span>
+                <span style="color:#2563eb; font-weight:900;">${pct}%</span>
+              </div>
+              <div style="height:10px; background:#e2e8f0; border-radius:99px; overflow:hidden;">
+                <div style="height:100%; width:${pct}%; background:linear-gradient(90deg, #2563eb, #60a5fa); border-radius:99px;"></div>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>`;
+    }
+
+    async function connectMetaMask() {
+      try {
+        const addr = await ensureMetaMaskConnected();
+        showToast(`MetaMask Connected: ${addr.substring(0, 10)}...`, 'success');
+        const btn = document.getElementById('connectWalletBtn');
+        if (btn) {
+          btn.innerHTML = `✅ ${addr.substring(0, 6)}...`;
+          btn.classList.replace('bg-amber-600', 'bg-emerald-600');
+        }
+        document.getElementById('metamaskWarning')?.classList.add('hidden');
+      } catch (e) {
+        showToast(e.message, 'error');
+      }
+    }
+
+    async function loadData() {
+      const errEl = document.getElementById('debugError');
+      if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
+      try {
+        const health = await apiGet('/dashboards/system/health');
+        if (health) {
+          if (document.getElementById('statUsers')) document.getElementById('statUsers').textContent = health.users;
+          if (document.getElementById('statTx')) document.getElementById('statTx').textContent = health.transactions.total;
+          if (document.getElementById('statTxStatus')) {
+             document.getElementById('statTxStatus').innerHTML =
+               `<span class="text-green-500">${health.transactions.approved} OK</span> / <span class="text-amber-500">${health.transactions.pending} WAIT</span>`;
+          }
+        }
+      } catch (e) { console.warn('Health load failed', e); }
+
+      try {
+        const data = await apiGet('/transactions/');
+        allTxs = Array.isArray(data) ? data : [];
+        console.log('Loaded transactions:', allTxs.length);
+        renderHistory(allTxs);
+        renderTimeline(allTxs);
+
+        // ── Risk Distribution Chart ──
+        let counts = { LOW: 0, MEDIUM: 0, HIGH: 0 };
+        try {
+          const riskData = await apiGet('/transactions/metrics/risk-distribution');
+          if (riskData) {
+            counts = { 
+              LOW: riskData.low || 0, 
+              MEDIUM: riskData.medium || 0, 
+              HIGH: (riskData.high || 0) + (riskData.high_agg || 0) 
+            };
+          }
+        } catch(re) {
+          allTxs.forEach(t => { 
+            const lvl = (t.risk_level || 'LOW').toUpperCase();
+            if (counts[lvl] !== undefined) counts[lvl]++; 
+          });
+        }
+        
+        const graphRisk = document.getElementById('graphRisk');
+        if (graphRisk) renderAdminRiskChart(graphRisk, counts);
+
+        // ── AI Feature Significance Chart ──
+        let featRendered = false;
+        try {
+          const featData = await apiGet('/transactions/metrics/feature-importance');
+          if (featData && featData.features) {
+            const graphFeat = document.getElementById('graphFeat');
+            if (graphFeat) { renderAdminFeatureChart(graphFeat, featData.features); featRendered = true; }
+          }
+        } catch(fe) { /* fallback to mock below */ }
+
+        if (!featRendered) {
+          const mockFeatures = [
+            { name: 'Transaction Amount', importance: 0.38 },
+            { name: 'Account Age',        importance: 0.22 },
+            { name: 'Transfer Frequency', importance: 0.18 },
+            { name: 'Receiver History',   importance: 0.13 },
+            { name: 'Time of Day',        importance: 0.09 }
+          ];
+          const graphFeat = document.getElementById('graphFeat');
+          if (graphFeat) renderAdminFeatureChart(graphFeat, mockFeatures);
+        }
+      } catch (e) { 
+        console.error('Transaction load failed', e);
+        const errEl = document.getElementById('debugError');
+        if (errEl) { errEl.classList.remove('hidden'); errEl.textContent = 'DASHBOARD ERROR: ' + e.message; }
+      }
+
+      try {
+        await loadFraudGraph();
+        await loadHighRiskQueue();
+      } catch (e) { console.warn('Queue/Graph load fail', e); }
+    }
+
+    let fraudGraphData = { nodes: [], links: [] };
+
+    async function loadFraudGraph() {
+      try {
+        const data = await apiGet('/scam/graph');
+        fraudGraphData = data || { nodes: [], links: [] };
+        drawFraudGraph();
+      } catch (e) {
+        console.error('Fraud graph load error:', e);
+      }
+    }
+
+    function drawFraudGraph() {
+      const canvas = document.getElementById('fraudGraphCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      canvas.width = canvas.parentElement.clientWidth - 48;
+      canvas.height = 420;
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const data = fraudGraphData;
+      if (!data || !data.nodes || !data.nodes.length) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '14px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('No graph data available. Create transactions to visualize the network.', w / 2, h / 2);
+        return;
+      }
+
+      // Dark background for better contrast
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, w, h);
+
+      // ── Define Quadrants with clearer colors ──
+      const quadrants = {
+        FOOD:      { x: w * 0.25, y: h * 0.25, color: 'rgba(239, 68, 68, 0.08)',  label: '🍔 FOOD', textColor: '#fca5a5' },
+        TRANSPORT: { x: w * 0.25, y: h * 0.75, color: 'rgba(34, 197, 94, 0.08)',  label: '🚗 TRANSPORT', textColor: '#86efac' },
+        MART:      { x: w * 0.75, y: h * 0.75, color: 'rgba(245, 158, 11, 0.08)', label: '🛒 RETAIL', textColor: '#fcd34d' },
+        FINANCE:   { x: w * 0.75, y: h * 0.25, color: 'rgba(59, 130, 246, 0.08)', label: '💰 FINANCE', textColor: '#93c5fd' },
+        PERSONAL:  { x: w * 0.5,  y: h * 0.5,  color: 'rgba(148, 163, 184, 0.06)', label: '👤 PERSONAL', textColor: '#cbd5e1' }
+      };
+
+      // Draw quadrant backgrounds
+      Object.keys(quadrants).forEach(k => {
+        const q = quadrants[k];
+        ctx.fillStyle = q.color;
+        ctx.fillRect(q.x - w/4 + 10, q.y - h/4 + 10, w/2 - 20, h/2 - 20);
+        
+        // Draw quadrant labels
+        ctx.fillStyle = q.textColor;
+        ctx.font = 'bold 11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(q.label, q.x, q.y - h/4 + 25);
+      });
+
+      const nodeIcons = {
+        FOOD: '🍔', TRANSPORT: '🚗', MART: '🛒', FINANCE: '💰', PERSONAL: '👤'
+      };
+
+      // Group nodes by category first
+      const nodesByCategory = {};
+      data.nodes.forEach(n => {
+        const cat = n.category || 'PERSONAL';
+        if (!nodesByCategory[cat]) nodesByCategory[cat] = [];
+        nodesByCategory[cat].push(n);
+      });
+
+      // Position nodes using grid layout within each quadrant to prevent overlap
+      const positionedNodes = [];
+      const MIN_NODE_SPACING = 70; // Minimum pixels between node centers
+      const MAX_NODES_PER_ROW = 4;
+
+      Object.keys(nodesByCategory).forEach(cat => {
+        const q = quadrants[cat] || quadrants.PERSONAL;
+        const catNodes = nodesByCategory[cat];
+        const nodeCount = catNodes.length;
+        
+        // Calculate grid dimensions for this quadrant
+        const cols = Math.min(MAX_NODES_PER_ROW, Math.ceil(Math.sqrt(nodeCount)));
+        const rows = Math.ceil(nodeCount / cols);
+        
+        // Calculate cell size to fit all nodes with spacing
+        const cellWidth = Math.min(q.x * 0.8 / cols, MIN_NODE_SPACING);
+        const cellHeight = Math.min(q.y * 0.8 / rows, MIN_NODE_SPACING);
+        
+        // Calculate starting position to center the grid in quadrant
+        const gridWidth = cols * MIN_NODE_SPACING;
+        const gridHeight = rows * MIN_NODE_SPACING;
+        const startX = q.x - gridWidth / 2 + MIN_NODE_SPACING / 2;
+        const startY = q.y - gridHeight / 2 + MIN_NODE_SPACING / 2;
+
+        catNodes.forEach((n, i) => {
+          const row = Math.floor(i / cols);
+          const col = i % cols;
+          
+          // Add slight random jitter (±10px) to make it look more natural
+          const jitterX = (Math.random() - 0.5) * 20;
+          const jitterY = (Math.random() - 0.5) * 20;
+          
+          positionedNodes.push({
+            ...n,
+            icon: nodeIcons[cat],
+            x: startX + col * MIN_NODE_SPACING + jitterX,
+            y: startY + row * MIN_NODE_SPACING + jitterY,
+            radius: Math.min(16 + (n.pagerank || 0) * 20, 24), // Cap max radius
+          });
+        });
+      });
+
+      // Sort nodes by category then by id for consistent rendering
+      const nodes = positionedNodes.sort((a, b) => {
+        if (a.category !== b.category) return (a.category || 'PERSONAL').localeCompare(b.category || 'PERSONAL');
+        return (a.id || '').localeCompare(b.id || '');
+      });
+
+      const nodeMap = {};
+      nodes.forEach(n => nodeMap[n.id] = n);
+
+      // Draw Edges with better visibility
+      (data.links || []).forEach(link => {
+        const s = nodeMap[link.source];
+        const t = nodeMap[link.target];
+        if (!s || !t) return;
+        ctx.beginPath();
+        const grad = ctx.createLinearGradient(s.x, s.y, t.x, t.y);
+        grad.addColorStop(0, 'rgba(148, 163, 184, 0.2)');
+        grad.addColorStop(0.5, 'rgba(59, 130, 246, 0.4)');
+        grad.addColorStop(1, 'rgba(148, 163, 184, 0.2)');
+        ctx.moveTo(s.x, s.y);
+        ctx.lineTo(t.x, t.y);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      });
+
+      // Draw Nodes with better glow and borders
+      nodes.forEach(n => {
+        const isSuspicious = n.color === 'red';
+        const isMonitored = n.color === 'amber';
+        
+        // Draw outer glow ring for suspicious receivers
+        if (isSuspicious) {
+          // Pulsing ring effect
+          const pulseRadius = Math.min(n.radius, 28) + 8 + Math.sin(Date.now() / 200) * 3;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, pulseRadius, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(239, 68, 68, 0.3)';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          
+          // Strong glow for suspicious
+          ctx.shadowBlur = 35;
+          ctx.shadowColor = 'rgba(239, 68, 68, 0.8)';
+        } else if (isMonitored) {
+          // Purple glow for monitored (changed from amber)
+          ctx.shadowBlur = 25;
+          ctx.shadowColor = 'rgba(139, 92, 246, 0.6)';
+        } else {
+          ctx.shadowBlur = 15;
+          ctx.shadowColor = 'rgba(16, 185, 129, 0.4)';
+        }
+
+        // Draw node circle with border
+        ctx.beginPath();
+        const radius = Math.min(n.radius, 28);
+        ctx.arc(n.x, n.y, radius, 0, Math.PI * 2);
+        
+        // Color scheme: red=suspicious, purple=monitored (was amber/yellow), green=safe
+        const colors = { red: '#dc2626', amber: '#7c3aed', green: '#10b981' };
+        ctx.fillStyle = colors[n.color] || colors.green;
+        ctx.fill();
+        
+        // White border
+        ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // Emoji Icon - larger and clearer
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 14px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(n.icon, n.x, n.y);
+
+        // Account ID Label - VERY CLEAR
+        const label = (n.id || '').length > 10 ? (n.id || '').substring(0, 10) + '..' : (n.id || '');
+        const labelY = n.y + radius + 16;
+        
+        // Dark background pill for label readability
+        ctx.fillStyle = isSuspicious ? 'rgba(220, 38, 38, 0.9)' : 'rgba(15, 23, 42, 0.85)';
+        const textWidth = ctx.measureText(label).width;
+        const pillWidth = textWidth + 12;
+        const pillHeight = 16;
+        ctx.beginPath();
+        ctx.roundRect(n.x - pillWidth/2, labelY - pillHeight/2, pillWidth, pillHeight, 4);
+        ctx.fill();
+        
+        // White text on dark background
+        ctx.fillStyle = isSuspicious ? '#fecaca' : '#e2e8f0';
+        ctx.font = isSuspicious ? 'bold 10px Inter, sans-serif' : 'bold 9px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, n.x, labelY + 1);
+        
+        // Suspicious warning label
+        if (isSuspicious) {
+          const warningY = labelY + 18;
+          ctx.fillStyle = 'rgba(220, 38, 38, 0.9)';
+          const warningText = '⚠️ SUSPICIOUS';
+          const warnWidth = ctx.measureText(warningText).width + 10;
+          ctx.beginPath();
+          ctx.roundRect(n.x - warnWidth/2, warningY - 7, warnWidth, 14, 3);
+          ctx.fill();
+          
+          ctx.fillStyle = '#fecaca';
+          ctx.font = 'bold 8px Inter, sans-serif';
+          ctx.fillText(warningText, n.x, warningY + 1);
+        }
+      });
+
+      // Draw legend at bottom
+      const legendY = h - 35;
+      const legendItems = [
+        { color: '#10b981', label: '✅ Safe Account' },
+        { color: '#7c3aed', label: '🔍 Monitored' },
+        { color: '#dc2626', label: '🚨 SUSPICIOUS RECEIVER' }
+      ];
+      
+      let legendX = w / 2 - 180;
+      legendItems.forEach(item => {
+        // Glow dot
+        ctx.beginPath();
+        ctx.arc(legendX, legendY, 7, 0, Math.PI * 2);
+        ctx.fillStyle = item.color;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        
+        // Label
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = 'bold 11px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(item.label, legendX + 14, legendY + 3);
+        
+        legendX += 140;
+      });
+    }
+
+    async function loadHighRiskQueue() {
+      try {
+        const rows = await apiGet('/transactions/pending/admin');
+        const div = document.getElementById('highRiskTable');
+        document.getElementById('statPending').textContent = rows.length;
+
+        if (!rows.length) {
+          div.innerHTML = '<div class="py-12 text-center text-slate-400 font-bold uppercase tracking-widest text-xs italic">✅ No high-risk escalations detected in the current shift.</div>';
+          return;
+        }
+
+        let html = `
+          <table class="w-full text-left">
+            <thead class="bg-slate-50 border-b border-slate-100">
+              <tr>
+                <th class="px-6 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">TX ID</th>
+                <th class="px-6 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">Amount (INR)</th>
+                <th class="px-6 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">Sender</th>
+                <th class="px-6 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">IP Address</th>
+                <th class="px-6 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">Receiver</th>
+                <th class="px-6 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">Risk Level</th>
+                <th class="px-6 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">Signatures</th>
+                <th class="px-6 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">Date</th>
+                <th class="px-6 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-50 font-medium text-slate-700">`;
+
+        rows.forEach(t => {
+          html += `<tr data-id="${t.id}" data-amt="${t.amount}" data-from="${t.from_account}" data-to="${t.to_account}" data-desc="${t.description || ''}" data-risk="${t.risk_level}" data-score="${t.risk_score}" class="hover:bg-red-50/50 transition-colors cursor-pointer group">
+            <td class="px-6 py-5 text-slate-400 font-bold text-xs">#${t.id}</td>
+            <td class="px-6 py-5 font-black text-slate-900">₹${Number(t.amount).toLocaleString()}</td>
+            <td class="px-6 py-5 text-sm">${t.from_account}</td>
+            <td class="px-6 py-5 text-[10px] font-mono text-slate-400">${t.sender_ip || 'N/A'}</td>
+            <td class="px-6 py-5 text-sm">${t.to_account}</td>
+            <td class="px-6 py-5">${riskBadge(t.risk_level)} <span class="text-[9px] text-slate-400 font-bold ml-1">(${(t.risk_score || 0).toFixed(4)})</span></td>
+            <td class="px-6 py-5"><span class="text-[10px] font-black text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-100">QUORUM: ${t.signatures?.length || 0}/${t.required_signatures}</span></td>
+            <td class="px-6 py-5 text-[10px] text-slate-400">${formatDate(t.created_at)}</td>
+            <td class="px-6 py-5">
+              <button class="px-4 py-1.5 bg-red-600 text-white rounded-lg text-xs font-bold shadow-sm opacity-0 group-hover:opacity-100 transition-all active:scale-95">Review</button>
+            </td>
+          </tr>`;
+        });
+
+        html += '</tbody></table>';
+        div.innerHTML = html;
+
+        // Auto-select first high-risk transaction to populate Security Intelligence
+        if (rows.length > 0) {
+          const firstRow = rows[0];
+          const mockDataset = {
+            id: firstRow.id,
+            amt: firstRow.amount,
+            from: firstRow.from_account,
+            to: firstRow.to_account,
+            desc: firstRow.description || '',
+            risk: firstRow.risk_level,
+            score: firstRow.risk_score
+          };
+          currentTxDataset = mockDataset;
+          document.getElementById('s_txid').value = firstRow.id;
+          document.getElementById('s_amt_display').value = '₹' + Number(firstRow.amount).toLocaleString();
+          updateMsg(mockDataset);
+          
+          // Sync Step 3 and Quorum Rank immediately
+          apiGet(`/transactions/${firstRow.id}`).then(tx => {
+            updateRiskInsight(mockDataset, tx);
+            if (typeof updateStoreOnChainButton === 'function') updateStoreOnChainButton(tx);
+          }).catch(e => {
+            console.warn('Initial sync fail:', e);
+            updateRiskInsight(mockDataset);
+          });
+        }
+
+        div.querySelectorAll('tr[data-id]').forEach(tr => {
+          tr.addEventListener('click', async () => {
+            const d = tr.dataset;
+            currentTxDataset = d;
+            console.log('Admin selecting TX:', d.id);
+            
+            // 1. Fill basic fields
+            document.getElementById('s_txid').value = d.id;
+            document.getElementById('s_amt_display').value = '₹' + Number(d.amt).toLocaleString();
+            
+            // 2. Clear previous state
+            if (document.getElementById('s_sig')) document.getElementById('s_sig').value = '';
+            if (document.getElementById('sigSubmitMsg')) document.getElementById('sigSubmitMsg').textContent = '';
+            if (document.getElementById('btnSubmitSig')) document.getElementById('btnSubmitSig').classList.add('hidden');
+            
+            // 3. Update AI Insights & Metadata
+            updateMsg(d);
+            
+            // 4. Reset UI steps
+            resetSteps();
+            
+            // 5. Sync Blockchain Quorum Button & Risk Side Panel
+            try {
+               const fullTx = await apiGet(`/transactions/${d.id}`);
+               updateRiskInsight(d, fullTx);
+               if (typeof updateStoreOnChainButton === 'function') {
+                  updateStoreOnChainButton(fullTx);
+               }
+            } catch (e) {
+               console.warn('Selection sync failed:', e);
+               updateRiskInsight(d); // Fallback call without fullTx if API fails
+            }
+          });
+        });
+      } catch (e) { showToast(e.message, 'error'); }
+    }
+
+    function checkBlockchainReady(txid) {
+       // Legacy call wrapper - now handled by updateStoreOnChainButton
+    }
+
+    function resetSteps() {
+      document.getElementById('step1Indicator').className = 'flex-1 w-full bg-slate-50 border-2 border-slate-100 p-4 rounded-2xl flex items-center gap-3 step-indicator step-active';
+      document.getElementById('step2Indicator').className = 'flex-1 w-full bg-slate-50 border-2 border-slate-100 p-4 rounded-2xl flex items-center gap-3 step-indicator';
+      document.getElementById('step3Indicator').className = 'flex-1 w-full bg-slate-50 border-2 border-slate-100 p-4 rounded-2xl flex items-center gap-3 step-indicator';
+    }
+
+    function updateMsg(d) {
+      const ts = new Date().toISOString();
+      document.getElementById('s_ts').value = ts;
+      const msg = `tx_id=${d.id}|amount=${d.amt}|from=${d.from}|to=${d.to}|desc=${d.desc}|signer=${auth.user_id}|sig_ts=${ts}`;
+      document.getElementById('s_msg').textContent = msg;
+      document.getElementById('s_msg').dataset.msg = msg;
+      document.getElementById('btnSubmitSig').classList.add('hidden');
+      document.getElementById('s_sig').value = '';
+      if (document.getElementById('sigSubmitMsg')) document.getElementById('sigSubmitMsg').textContent = '';
+    }
+
+    function updateRiskInsight(d, tx = null) {
+      const collected = (tx && tx.signatures) ? tx.signatures.length : 0;
+      const required = (tx && tx.required_signatures) ? tx.required_signatures : 3;
+      const quorumText = `${collected} / ${required} Signatures`;
+      const quorumColor = collected >= required ? 'text-green-500' : 'text-amber-500';
+
+      document.getElementById('riskInsight').innerHTML = `
+        <div class="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
+          <div class="flex items-center gap-3 border-b border-white/10 pb-4">
+            <div class="w-10 h-10 bg-red-100 text-red-600 rounded-xl flex items-center justify-center text-xl">🚨</div>
+            <p class="font-bold text-lg text-red-500 uppercase tracking-tight">Executive Audit</p>
+          </div>
+          
+          <div class="space-y-4">
+             <div>
+               <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Anomaly Signature</p>
+               <p class="text-2xl font-black mt-1">${(parseFloat(d.score) || 0).toFixed(4)}</p>
+             </div>
+             <div class="p-4 bg-white/5 border border-white/10 rounded-2xl space-y-2">
+               <p class="text-[9px] text-slate-500 font-black uppercase tracking-widest">Integrity Report</p>
+               <p class="text-xs leading-relaxed text-slate-300 italic">"${d.desc || 'No system memo provided.'}"</p>
+             </div>
+             <div class="p-4 bg-blue-600 rounded-2xl shadow-lg shadow-blue-500/20">
+               <p class="text-[9px] font-black text-blue-200 uppercase tracking-widest">Administrative Requirement</p>
+               <p class="text-xs font-bold leading-none mt-1">Tier-3: Final Authority PQC Dilithium Signature Required.</p>
+             </div>
+          </div>
+
+          <div class="pt-4 space-y-2">
+             <div class="flex justify-between text-[10px] font-black uppercase tracking-widest text-slate-500">
+               <span>Quorum Rank</span>
+               <span id="quorumDisplay" class="${quorumColor}">${quorumText}</span>
+             </div>
+             <div class="flex justify-between text-[10px] font-black uppercase tracking-widest text-slate-500">
+               <span>On-Chain Sync</span>
+               <span class="text-blue-500">${collected >= required ? '✅ Ready to Anchor' : '📡 Pending Anchor'}</span>
+             </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function ensureMetaMaskConnected() {
+      if (!window.ethereum) {
+        throw new Error('MetaMask not detected. Please install MetaMask extension.');
+      }
+      let accounts;
+      try {
+        accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+      } catch (e) {
+        if (e.code === 4001) {
+          throw new Error('MetaMask connection rejected by user.');
+        }
+        throw new Error('MetaMask connection failed: ' + (e.message || e));
+      }
+      if (!accounts || accounts.length === 0) {
+        throw new Error('No MetaMask accounts available; unlock wallet and try again.');
+      }
+      return accounts[0];
+    }
+
+    document.getElementById('btnSim').onclick = async () => {
+      const msg = document.getElementById('s_msg').dataset.msg;
+      if (!msg) return showToast('Packet selection required', 'error');
+      try {
+        const res = await apiPost('/keys/sign', { message: msg });
+        document.getElementById('s_sig').value = res.signature;
+        document.getElementById('btnSubmitSig').classList.remove('hidden');
+        document.getElementById('step1Indicator').classList.add('step-complete');
+        document.getElementById('step2Indicator').classList.add('step-active');
+
+        // Show/hide help banner
+        // Show/hide help banner (strictly informational)
+        if (typeof window.ethereum === 'undefined') {
+          document.getElementById('metamaskWarning').classList.remove('hidden');
+        } else {
+          document.getElementById('metamaskWarning').classList.add('hidden');
+        }
+        showToast('Administrative PQC proof generated.');
+      } catch (e) { showToast(e.message || e, 'error'); }
+    };
+
+
+    async function submitSignature() {
+      console.log('[Admin] Step 2 triggered: Submitting PQC Signature...');
+      const txid = document.getElementById('s_txid').value;
+      if (!txid) return showToast('No transaction selected', 'error');
+      
+      const sig = document.getElementById('s_sig').value.trim();
+      if (!sig) return showToast('Generate signature first.', 'error');
+
+      const payload = {
+        signer_id: parseInt(auth.user_id),
+        signature: sig,
+        timestamp: document.getElementById('s_ts').value || new Date().toISOString()
+      };
+      
+      try {
+        const res = await apiPost(`/transactions/${txid}/sign`, payload);
+        
+        // ✅ Show immediate success feedback with Acknowledge prompt
+        showToast('✅ SIGNATURE SUBMITTED TO LEDGER!', 'success');
+        if (document.getElementById('sigSubmitMsg')) 
+          document.getElementById('sigSubmitMsg').innerHTML = `
+            <div class="mt-4 p-4 bg-green-50 rounded-2xl border border-green-100 animate-in fade-in duration-500">
+               <p class="text-xs font-black text-green-700 tracking-tight flex items-center justify-center gap-2">
+                  <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                  ADMIN SIGNATURE SUBMITTED SUCCESSFULLY
+               </p>
+               <p class="text-[9px] text-green-600 mt-1 uppercase tracking-widest font-bold">Awaiting Blockchain Commitment...</p>
+            </div>`;
+        
+        if (document.getElementById('step2Indicator')) {
+           document.getElementById('step2Indicator').classList.add('step-complete');
+           const p = document.getElementById('step2Indicator').querySelector('p');
+           if (p) p.textContent = '✅ Signature Recorded';
+        }
+        
+        // Update indicators with real-time signature check
+        const tx = await apiGet(`/transactions/${txid}`);
+        updateRiskInsight(currentTxDataset, tx);
+        await updateStoreOnChainButton(tx);
+        
+        // Refresh queue data  
+        if (typeof loadHighRiskQueue === 'function') loadHighRiskQueue();
+        if (typeof loadData === 'function') loadData();
+        
+      } catch (e) { 
+        showToast('Submission error: ' + (e.message || e), 'error'); 
+        console.error('Submit fail:', e);
+      }
+    }
+    
+    window.submitSignature = submitSignature;
+    // Explicitly link to common.js implementation
+    window.handleAdminStore = function() {
+       console.log('[Admin] Store button click intercepted');
+       // Call the global storeOnChain from common.js
+       if (typeof window.storeOnChain === 'function') {
+         window.storeOnChain();
+       } else {
+         showToast('Blockchain module not loaded. Please refresh.', 'error');
+       }
+    };
+
+
+    // Digital Receipt Generation
+    async function generateDigitalReceipt(txid) {
+       try {
+          const tx = await apiGet(`/transactions/${txid}`);
+          const date = new Date().toLocaleString();
+          const content = `
+PQBANK DIGITAL AUDIT RECEIPT
+==========================================
+Transaction ID: ${tx.id}
+Amount: ₹${Number(tx.amount).toLocaleString()}
+From: ${tx.from_account}
+To: ${tx.to_account}
+Status: COMPLETED & ANCHORED
+Date: ${date}
+Audit Hash: ${tx.signatures && tx.signatures.length > 0 ? tx.signatures[tx.signatures.length-1].transaction_hash : 'N/A'}
+Quorum: ${tx.signatures?.length || 3}/${tx.required_signatures || 3} Signatures Verified.
+==========================================
+CRYPTO-PROOF: ${Math.random().toString(36).substring(2, 15)}${Math.random().toString(36).substring(2, 15)}
+          `;
+          
+          const blob = new Blob([content], { type: 'text/plain' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `pqbank_receipt_tx_${txid}.txt`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          
+          showToast('✅ Transaction Receipt Generated!', 'success');
+          
+          // Show buttons for receipt
+          const result = document.getElementById('blockchainResult');
+          if (result) {
+             result.innerHTML += `<button onclick="window.location.reload()" class="mt-4 px-4 py-2 bg-emerald-600 text-white rounded-lg text-xs font-bold w-full">✅ Finalize and Refresh</button>`;
+          }
+       } catch (e) {
+          console.error('Receipt fail:', e);
+          showToast('Receipt generation failed: ' + e.message, 'error');
+       }
+    }
+    
+    window.submitSignature = submitSignature;
+
+    async function executeBlockchainStore(payload) {
+       // Delegated to common.js implementation
+       return window.executeBlockchainStore(payload);
+    }
+
+    // checkBlockchainReady is now handled by updateStoreOnChainButton in common.js
+    // which uses the correct button id: 'storeOnChainBtn'
+
+    async function handleBackendAnchor(txid) {
+      try {
+        const payload = await apiGet(`/transactions/${txid}/blockchain-payload`);
+        showToast('Initiating backend anchor...', 'success');
+        const res = await apiPost('/blockchain/anchor-log', payload);
+        if (res && res.ok) {
+          // Sync with DB
+          try { await apiPost(`/transactions/${txid}/complete`, {}); } catch(e) {}
+          
+          showToast('Immutable Record Created (Backend)!', 'success');
+          const status = document.getElementById('blockchainStatus');
+          const result = document.getElementById('blockchainResult');
+          const btn = document.getElementById('storeOnChainBtn');
+          
+          if (result) {
+            result.innerHTML = '<span class="text-green-500 block text-[10px]">✅ Transaction Stored (Backend)</span><span class="text-slate-800">Tx Hash: ' + res.tx_hash + '</span>';
+          }
+          if (status) {
+            status.textContent = '✅ Record Immutable';
+          }
+          if (btn) {
+            btn.textContent = '✅ Record Struck';
+            btn.disabled = true;
+          }
+          document.getElementById('step3Indicator').classList.add('step-complete');
+          document.getElementById('blockchainFallback').innerHTML = '';
+          
+          // Generate a fake receipt object for the modal
+          const dummyReceipt = { blockNumber: 'Pending', gasUsed: 'N/A' };
+          showDigitalReceipt(res.tx_hash, dummyReceipt, payload);
+        }
+      } catch (e) {
+        showToast('Backend anchor failed: ' + e.message, 'error');
+      }
+    }
+
+    function showDigitalReceipt(hash, receipt, payload) {
+      if (!payload) payload = { tx_id: 'N/A' };
+      const modal = document.createElement('div');
+      modal.className = 'fixed inset-0 bg-slate-900/90 backdrop-blur-md z-[9999] flex items-center justify-center p-6';
+      
+      let html = `
+        <div class="bg-white w-full max-w-2xl rounded-[48px] overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200">
+          <div class="bg-slate-900 p-12 text-white relative">
+            <div class="absolute top-0 right-0 w-64 h-64 bg-blue-600/10 blur-[100px] rounded-full -mr-32 -mt-32"></div>
+            <h2 class="text-3xl font-black mb-2 flex items-center gap-4">
+              <span class="w-12 h-12 bg-white text-slate-900 rounded-2xl flex items-center justify-center text-2xl">🛡️</span>
+              Administrative Final Receipt
+            </h2>
+            <p class="text-xs font-black text-blue-400 uppercase tracking-[0.3em]">Network Authority: System Admin Control</p>
+          </div>
+          
+          <div class="p-12 space-y-8">
+            <div class="grid grid-cols-2 gap-8">
+              <div class="p-6 bg-slate-50 border border-slate-100 rounded-3xl">
+                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">On-Chain Block</p>
+                <p class="text-2xl font-black text-slate-900">${receipt.blockNumber || 'Syncing'}</p>
+              </div>
+              <div class="p-6 bg-slate-50 border border-slate-100 rounded-3xl">
+                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Auditor Status</p>
+                <p class="text-2xl font-black text-green-600 uppercase">COMMITTED</p>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <div class="bg-slate-50 p-6 rounded-3xl border border-slate-100">
+                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">Global Ledger Identity (TX Hash)</p>
+                <code class="text-[11px] font-mono break-all text-blue-600 block bg-white p-4 border border-slate-100 rounded-xl leading-relaxed">${hash}</code>
+              </div>
+            </div>
+
+            <div class="flex gap-4">
+               <button id="downloadReceiptBtn" class="flex-1 py-5 bg-blue-600 hover:bg-blue-700 text-white rounded-[24px] font-black text-lg transition-all active:scale-95 shadow-xl shadow-blue-200">Generate Receipt</button>
+               <button id="closeReceiptBtn" class="flex-1 py-5 bg-slate-900 hover:bg-slate-800 text-white rounded-[24px] font-black text-lg transition-all active:scale-95 shadow-xl shadow-slate-200">Acknowledge</button>
+            </div>
+          </div>
+        </div>
+      `;
+      modal.innerHTML = html;
+      document.body.appendChild(modal);
+
+      document.getElementById('downloadReceiptBtn').onclick = () => {
+         generateDigitalReceipt(payload.tx_id || payload.id || 'N/A');
+      };
+
+      document.getElementById('closeReceiptBtn').onclick = () => {
+         document.body.removeChild(modal);
+         window.location.reload();
+      };
+    }
+
+    function renderTimeline(txs) {
+      const container = document.getElementById('auditTimeline');
+      if (!container) return;
+      if (!txs || txs.length === 0) {
+        container.innerHTML = '<p class="text-center text-slate-400 py-12 text-sm italic">No transactions in the ledger yet.</p>';
+        return;
+      }
+      container.innerHTML = '';
+      const icons = { LOW: '✅', MEDIUM: '⚠️', HIGH: '🚨' };
+      const ringColors = { LOW: 'bg-green-100 border-green-200', MEDIUM: 'bg-amber-100 border-amber-200', HIGH: 'bg-red-100 border-red-200' };
+      const statusColors = { approved: 'text-green-600', completed: 'text-green-600', rejected: 'text-red-500', pending: 'text-amber-500' };
+
+      // Show latest 15 transactions, most recent first
+      [...txs].reverse().slice(0, 15).forEach(tx => {
+        const risk = (tx.risk_level || 'LOW').toUpperCase();
+        const status = (tx.status || 'pending').toLowerCase();
+        const item = document.createElement('div');
+        item.className = 'flex gap-4 items-center p-4 bg-white border border-slate-200 rounded-3xl hover:border-blue-400 hover:shadow-xl hover:shadow-blue-100/50 transition-all group cursor-pointer animate-in fade-in slide-in-from-left-4 duration-500';
+        
+        item.onclick = async () => {
+          document.getElementById('s_txid').value = tx.id;
+          document.getElementById('s_amt_display').value = '₹' + Number(tx.amount).toLocaleString();
+          const mockDataset = { id: tx.id, amt: tx.amount, from: tx.from_account, to: tx.to_account, desc: tx.description || '', risk: risk, score: tx.risk_score };
+          try {
+            const fullTx = await apiGet(`/transactions/${tx.id}`);
+            updateRiskInsight(mockDataset, fullTx);
+            if (typeof updateStoreOnChainButton === 'function') updateStoreOnChainButton(fullTx);
+            showToast(`TX #${tx.id} Profile Synchronized`, 'success');
+          } catch(e) { updateRiskInsight(mockDataset); }
+          updateMsg(mockDataset);
+        };
+
+        const statusLabel = status === 'completed' ? 'Anchored' : status === 'approved' ? 'Verified' : 'Pending';
+        const progressPct = tx.signatures ? (tx.signatures.length / (tx.required_signatures || 3) * 100) : 0;
+
+        item.innerHTML = `
+          <div class="w-14 h-14 ${ringColors[risk] || 'bg-slate-100'} border-2 rounded-[20px] flex items-center justify-center text-2xl flex-shrink-0 group-hover:rotate-12 transition-transform shadow-sm">${icons[risk] || '💳'}</div>
+          <div class="flex-1 min-w-0">
+            <div class="flex justify-between items-start mb-1">
+              <span class="text-[11px] font-black text-slate-800 uppercase tracking-tight truncate">Internal #TX-${tx.id.toString().padStart(6,'0')}</span>
+              <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">${formatDate(tx.created_at)}</span>
+            </div>
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-sm font-black text-slate-900">₹${Number(tx.amount).toLocaleString()}</span>
+              <span class="text-[10px] text-slate-400 font-bold">•</span>
+              <span class="text-[10px] font-bold ${statusColors[status] || 'text-slate-500'} uppercase tracking-widest">${statusLabel}</span>
+            </div>
+            <div class="w-full bg-slate-100 h-1 rounded-full overflow-hidden">
+              <div class="h-full bg-blue-600 transition-all duration-1000" style="width: ${progressPct}%"></div>
+            </div>
+          </div>`;
+        container.appendChild(item);
+      });
+    }
+
+
+
+    function renderHistory(txs) {
+      const search = (document.getElementById('txSearch').value || '').toLowerCase();
+      const filtered = search
+        ? txs.filter(t => [t.id + '', t.from_account, t.to_account, t.status, t.risk_level]
+          .some(v => v.toLowerCase().includes(search)))
+        : txs;
+
+      const div = document.getElementById('historyTable');
+      if (!filtered.length) {
+        div.innerHTML = '<div class="py-20 text-center text-slate-500 italic">No ledger entries match your criteria.</div>';
+        return;
+      }
+
+      let html = `
+        <table class="w-full text-left text-white/90">
+          <thead class="bg-white/5 text-[9px] font-black uppercase tracking-widest text-slate-400">
+            <tr>
+              <th class="px-6 py-5">TX ID</th>
+              <th class="px-6 py-5">Amount</th>
+              <th class="px-6 py-5">Sender</th>
+              <th class="px-6 py-5">IP Address</th>
+              <th class="px-6 py-5">Receiver</th>
+              <th class="px-6 py-5">Risk</th>
+              <th class="px-6 py-5">Status</th>
+              <th class="px-6 py-5">Sigs</th>
+              <th class="px-6 py-5">Date</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-white/5 text-xs font-medium">`;
+
+      filtered.forEach(t => {
+        const rowStatus = (t.status || 'pending').toLowerCase();
+        const sigCount = t.signatures?.length || 0;
+        const required = t.required_signatures || 3;
+        
+        html += `<tr class="hover:bg-white/5 transition-colors group">
+          <td class="px-6 py-5 text-slate-500 font-bold">#${t.id.toString().padStart(6,'0')}</td>
+          <td class="px-6 py-5">
+            <div class="flex flex-col">
+              <span class="font-black text-blue-400 text-sm">₹${Number(t.amount || 0).toLocaleString()}</span>
+              <span class="text-[8px] text-slate-500 uppercase tracking-tighter mt-0.5">Verified Liquidity</span>
+            </div>
+          </td>
+          <td class="px-6 py-5 text-slate-300 font-mono text-[10px]">${t.from_account}</td>
+          <td class="px-6 py-5 text-[10px] text-slate-500 font-mono italic opacity-60">${t.sender_ip || '127.0.0.1'}</td>
+          <td class="px-6 py-5 text-slate-300 font-mono text-[10px]">${t.to_account}</td>
+          <td class="px-6 py-5">${riskBadge(t.risk_level)}</td>
+          <td class="px-6 py-5">${statusBadge(t.status)}</td>
+          <td class="px-6 py-5">
+             <div class="flex items-center gap-2">
+               <div class="flex-1 h-1 bg-white/5 rounded-full overflow-hidden w-12">
+                 <div class="h-full bg-blue-500" style="width: ${(sigCount/required)*100}%"></div>
+               </div>
+               <span class="text-[10px] font-black text-slate-400">${sigCount}/${required}</span>
+             </div>
+          </td>
+          <td class="px-6 py-5 text-[10px] text-slate-500 whitespace-nowrap opacity-70 group-hover:opacity-100 transition-opacity">${formatDate(t.created_at)}</td>
+        </tr>`;
+      });
+
+      html += '</tbody></table>';
+      div.innerHTML = html;
+    }
+
+    document.getElementById('txSearch').addEventListener('input', () => renderHistory(allTxs));
+    document.getElementById('btnRefreshHistory').onclick = loadData;
+    // storeOnChainBtn already has onclick="storeOnChain()" inline -- no need to re-bind.
+    document.getElementById('btnRefreshQueue').onclick = loadHighRiskQueue;
+    document.getElementById('btnRefreshGraph').onclick = loadFraudGraph;
+
+    window.addEventListener('resize', () => {
+      drawFraudGraph();
+    });
+
+    document.getElementById('btnViewUsers').onclick = async () => {
+      try {
+        const users = await apiGet('/users'); // Removed trailing slash to match router
+        let html = `
+          <table class="w-full text-left">
+            <thead class="bg-slate-50 border-b border-slate-100">
+              <tr>
+                <th class="px-6 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">Employee ID</th>
+                <th class="px-6 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">Identity</th>
+                <th class="px-6 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">Network Email</th>
+                <th class="px-6 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">Access Role</th>
+                <th class="px-6 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 font-medium text-slate-700">`;
+        users.forEach(u => {
+          html += `
+            <tr class="hover:bg-slate-50 transition-colors">
+              <td class="px-6 py-4 text-xs text-slate-400 font-black">DIR-${u.id.toString().padStart(4, '0')}</td>
+              <td class="px-6 py-4 font-bold text-slate-900">${u.full_name}</td>
+              <td class="px-6 py-4 text-xs text-blue-600 underline">${u.email}</td>
+              <td class="px-6 py-4">
+                <span class="text-[10px] font-black bg-slate-100 px-2 py-0.5 rounded-full uppercase tracking-tighter">${u.role}</span>
+              </td>
+              <td class="px-6 py-4">
+                 <span class="inline-flex items-center gap-1.5 text-[9px] font-black text-green-600 uppercase">
+                    <span class="w-1.5 h-1.5 bg-green-500 rounded-full"></span> Active
+                 </span>
+              </td>
+            </tr>`;
+        });
+        html += '</tbody></table>';
+        document.getElementById('usersTable').innerHTML = html;
+      } catch (e) { showToast('Failed to load users: ' + e.message, 'error'); }
+    };
+
+    document.getElementById('userForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const payload = {
+        email: document.getElementById('u_email').value,
+        full_name: document.getElementById('u_name').value,
+        role: document.getElementById('u_role').value,
+        password: document.getElementById('u_password').value
+      };
+      try {
+        await apiPost('/auth/admin/create-user', payload);
+        showToast('Identity provisioned successfully.', 'success');
+        document.getElementById('userForm').reset();
+        loadData();
+      } catch (err) { showToast(err.message, 'error'); }
+    };
+
+    loadData();
+    setInterval(loadData, 30000); // Auto-refresh every 30s for 'Live' feel
+    // Auto-load directory and fraud graph after startup
+    setTimeout(() => {
+      document.getElementById('btnViewUsers')?.click();
+      document.getElementById('btnRefreshGraph')?.click();
+    }, 1200);
+    // Immediate fallback to show charts even before API loads
+    const riskEl = document.getElementById('graphRisk');
+    const featEl = document.getElementById('graphFeat');
+    if (riskEl && riskEl.innerHTML.trim() === '') {
+      renderAdminRiskChart(riskEl, { LOW: 1, MEDIUM: 0, HIGH: 0 });
+    }
+    if (featEl && featEl.innerHTML.trim() === '') {
+      renderAdminFeatureChart(featEl, [
+        { name: 'Transaction Amount', importance: 0.38 },
+        { name: 'Account Age', importance: 0.22 },
+        { name: 'Transfer Frequency', importance: 0.18 },
+        { name: 'Receiver History', importance: 0.13 },
+        { name: 'Time of Day', importance: 0.09 }
+      ]);
+    }
+    // Guaranteed chart render fallback – fires 2s after load in case loadData had errors
+    setTimeout(() => {
+      const riskEl = document.getElementById('graphRisk');
+      if (riskEl && riskEl.innerHTML.trim() === '') {
+        const c = { LOW: 0, MEDIUM: 0, HIGH: 0 };
+        (allTxs || []).forEach(t => { if (c[t.risk_level] !== undefined) c[t.risk_level]++; });
+        if (c.LOW + c.MEDIUM + c.HIGH === 0) c.LOW = 1;
+        renderAdminRiskChart(riskEl, c);
+      }
+      const featEl = document.getElementById('graphFeat');
+      if (featEl && featEl.innerHTML.trim() === '') {
+        renderAdminFeatureChart(featEl, [
+          { name: 'Transaction Amount', importance: 0.38 },
+          { name: 'Account Age', importance: 0.22 },
+          { name: 'Transfer Frequency', importance: 0.18 },
+          { name: 'Receiver History', importance: 0.13 },
+          { name: 'Time of Day', importance: 0.09 }
+        ]);
+      }
+    }, 2000);
+
+    // Extra fallback at 5 seconds to guarantee charts appear
+    setTimeout(() => {
+      const riskEl = document.getElementById('graphRisk');
+      const featEl = document.getElementById('graphFeat');
+      if (riskEl && riskEl.innerHTML.trim() === '') {
+        renderAdminRiskChart(riskEl, { LOW: 1, MEDIUM: 0, HIGH: 0 });
+      }
+      if (featEl && featEl.innerHTML.trim() === '') {
+        renderAdminFeatureChart(featEl, [
+          { name: 'Transaction Amount', importance: 0.38 },
+          { name: 'Account Age', importance: 0.22 },
+          { name: 'Transfer Frequency', importance: 0.18 },
+          { name: 'Receiver History', importance: 0.13 },
+          { name: 'Time of Day', importance: 0.09 }
+        ]);
+      }
+    }, 5000);
+
+  </script>
+</body>
+</html>

@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Transaction Analysis - PQBank Security</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    h1, h2, h3 { font-family: 'Poppins', sans-serif; }
+    .glass-card { 
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #f1f1f1; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #cbd5e1; }
+    
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(15, 23, 42, 0.4);
+      z-index: 1000;
+      backdrop-filter: blur(8px);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+    }
+    .nav-link-active {
+      color: #2563eb;
+      background: #eff6ff;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-800 antialiased min-h-screen">
+  <!-- Navbar -->
+  <nav class="fixed top-0 w-full z-50 bg-white/80 backdrop-blur-md border-b border-slate-200 px-6 py-3 flex justify-between items-center">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-black">PQ</div>
+      <span class="text-xl font-bold tracking-tight text-slate-900">PQBank <span class="text-blue-600">Security</span></span>
+    </div>
+    
+    <div class="hidden md:flex items-center bg-slate-100 rounded-xl p-1 gap-1">
+      <a href="/index.html" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-white hover:text-slate-900 transition-all">Home</a>
+      <a href="/sender.html" class="px-4 py-2 rounded-lg text-sm nav-link-active transition-all">Sender</a>
+      <a href="/teller.html" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-white hover:text-slate-900 transition-all">Teller</a>
+      <a href="/manager.html" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-white hover:text-slate-900 transition-all">Manager</a>
+      <a href="/admin.html" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-white hover:text-slate-900 transition-all">Admin</a>
+      <a href="/auditor.html" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-white hover:text-slate-900 transition-all">Auditor</a>
+      <a href="/parent.html" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-white hover:text-slate-900 transition-all">Guardian</a>
+      <a href="/fraud-analytics.html" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-white hover:text-slate-900 transition-all">Analytics</a>
+    </div>
+
+    <div class="flex items-center gap-4">
+      <button class="relative p-2 text-slate-500 hover:bg-slate-100 rounded-full transition-colors">
+        <span class="text-lg">🔔</span>
+        <span class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+      </button>
+      <div class="flex items-center gap-3 pl-4 border-l border-slate-200">
+        <div class="text-right hidden sm:block">
+          <p class="text-sm font-bold text-slate-900 leading-none">Sender User</p>
+          <p class="text-[10px] text-slate-500 mt-1 uppercase tracking-wider">sender-001</p>
+        </div>
+        <img src="/img/avatar.png" class="w-9 h-9 rounded-full border border-slate-200 shadow-sm" alt="Profile" />
+        <button id="navLogout" class="text-xs font-bold text-red-500 hover:bg-red-50 rounded-lg px-2 py-1 transition-colors">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="pt-24 pb-12 px-6 max-w-7xl mx-auto space-y-8">
+    <!-- Transaction Details Header -->
+    <div class="bg-white p-8 rounded-[32px] shadow-sm border border-slate-200">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl font-bold text-slate-900">Transaction Analysis</h2>
+        <div id="txStatusBadge" class="px-4 py-2 bg-blue-50 text-blue-600 rounded-full text-[10px] font-bold uppercase tracking-widest">Loading...</div>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" id="txDetailsGrid">
+        <div class="space-y-2">
+          <span class="text-xs font-bold text-slate-500 uppercase tracking-widest">Amount</span>
+          <p class="text-xl font-black text-slate-900" id="detailAmount">₹0.00</p>
+        </div>
+        <div class="space-y-2">
+          <span class="text-xs font-bold text-slate-500 uppercase tracking-widest">Receiver</span>
+          <p class="text-sm font-bold text-slate-900 truncate" id="detailReceiver">---</p>
+        </div>
+        <div class="space-y-2">
+          <span class="text-xs font-bold text-slate-500 uppercase tracking-widest">IP Address</span>
+          <p class="text-sm font-bold text-slate-900" id="detailIP">---</p>
+        </div>
+        <div class="space-y-2">
+          <span class="text-xs font-bold text-slate-500 uppercase tracking-widest">Timestamp</span>
+          <p class="text-sm font-bold text-slate-900" id="detailTimestamp">---</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- QR Scanner Section -->
+    <div class="bg-white p-8 rounded-[32px] shadow-sm border border-slate-200">
+      <div class="flex items-center gap-4 mb-6">
+        <div class="w-12 h-12 bg-purple-100 text-purple-600 rounded-2xl flex items-center justify-center text-xl">📱</div>
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">QR Code Scanner</h2>
+          <p class="text-xs text-slate-500 mt-1">Upload a payment QR to auto-fill receiver and message</p>
+        </div>
+      </div>
+      <div class="border-2 border-dashed border-slate-200 rounded-2xl p-8 text-center hover:border-purple-300 transition-all cursor-pointer" id="qrDropZone">
+        <input type="file" id="qrFileInput" accept="image/*" class="hidden" />
+        <div class="text-4xl mb-3">📷</div>
+        <p class="text-sm font-bold text-slate-600">Drop QR image here or click to upload</p>
+        <p class="text-xs text-slate-400 mt-2">Supports PNG, JPG, GIF</p>
+      </div>
+      <div id="qrResult" class="mt-6 hidden">
+        <div class="bg-slate-50 rounded-2xl p-5 space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-widest">Decoded Data</span>
+            <span id="qrStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-widest"></span>
+          </div>
+          <p id="qrDecodedData" class="text-sm font-mono text-slate-700 break-all bg-white p-3 rounded-xl border border-slate-100"></p>
+          <div id="qrReceiverInfo" class="space-y-2"></div>
+          <button id="btnAutoFillQR" class="w-full py-3 bg-purple-600 text-white rounded-xl font-bold hover:bg-purple-700 transition-all hidden">Auto-fill from QR</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Analysis Controls -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <!-- ML Model Risk -->
+      <div class="bg-white p-8 rounded-[32px] shadow-sm border border-slate-200">
+        <div class="flex items-center gap-4 mb-6">
+          <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center text-xl">🤖</div>
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">ML Model Risk Analysis</h2>
+            <p class="text-xs text-slate-500 mt-1">Select model to compute fraud probability</p>
+          </div>
+        </div>
+        
+        <div class="space-y-4">
+          <div class="space-y-2">
+            <label class="text-xs font-bold text-slate-500 uppercase tracking-widest ml-1">Choose Model</label>
+            <select id="mlModelSelect" class="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm transition-all focus:bg-white">
+              <option value="">-- Select Model --</option>
+              <option value="random_forest">Random Forest</option>
+              <option value="logistic_regression">Logistic Regression</option>
+              <option value="gradient_boosting">Gradient Boosting</option>
+              <option value="xgboost">XGBoost</option>
+            </select>
+          </div>
+          <button id="btnComputeMLRisk" class="w-full py-4 bg-blue-600 text-white rounded-2xl font-bold hover:bg-blue-700 transition-all flex items-center justify-center gap-2">
+            <span>🔍</span> Compute Model Risk
+          </button>
+          <div id="mlRiskResult" class="hidden">
+            <div class="bg-slate-50 rounded-2xl p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-widest">Risk Probability</span>
+                <span class="text-2xl font-black" id="mlRiskScore">0.00</span>
+              </div>
+              <div class="w-full bg-slate-200 rounded-full h-2.5">
+                <div id="mlRiskProgress" class="h-2.5 rounded-full transition-all duration-700"></div>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-widest">Risk Level</span>
+                <span id="mlRiskLevel" class="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest">LOW</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Receiver Reputation -->
+      <div class="bg-white p-8 rounded-[32px] shadow-sm border border-slate-200">
+        <div class="flex items-center gap-4 mb-6">
+          <div class="w-12 h-12 bg-green-100 text-green-600 rounded-2xl flex items-center justify-center text-xl">👤</div>
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Receiver Reputation System</h2>
+            <p class="text-xs text-slate-500 mt-1">Analyze receiver's trustworthiness score</p>
+          </div>
+        </div>
+        
+        <div class="space-y-4">
+          <button id="btnComputeReputation" class="w-full py-4 bg-green-600 text-white rounded-2xl font-bold hover:bg-green-700 transition-all flex items-center justify-center gap-2">
+            <span>👤</span> Compute Reputation Score
+          </button>
+          <div id="reputationResult" class="hidden">
+            <div class="bg-slate-50 rounded-2xl p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-widest">Reputation Score</span>
+                <span class="text-2xl font-black text-green-600" id="reputationScore">0.00</span>
+              </div>
+              <div class="w-full bg-slate-200 rounded-full h-2.5">
+                <div id="reputationProgress" class="h-2.5 bg-green-500 rounded-full transition-all duration-700"></div>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-widest">Risk Factor</span>
+                <span id="reputationRisk" class="text-sm font-bold text-amber-600">0.00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NLP Scam Detection -->
+      <div class="bg-white p-8 rounded-[32px] shadow-sm border border-slate-200">
+        <div class="flex items-center gap-4 mb-6">
+          <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-2xl flex items-center justify-center text-xl">🛡️</div>
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">NLP Scam Detection</h2>
+            <p class="text-xs text-slate-500 mt-1">Analyze message for scam indicators</p>
+          </div>
+        </div>
+        
+        <div class="space-y-4">
+          <textarea id="scamMessageInput" rows="4" placeholder="Paste the message you received asking for payment..." 
+            class="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm resize-none transition-all focus:bg-white focus:border-rose-300"></textarea>
+          <button id="btnComputeScam" class="w-full py-4 bg-rose-600 text-white rounded-2xl font-bold hover:bg-rose-700 transition-all flex items-center justify-center gap-2">
+            <span>🔍</span> Analyze Scam Message
+          </button>
+          <div id="scamResult" class="hidden">
+            <div class="bg-slate-50 rounded-2xl p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-widest">Scam Probability</span>
+                <span class="text-2xl font-black" id="scamScore">0.00</span>
+              </div>
+              <div class="w-full bg-slate-200 rounded-full h-2.5">
+                <div id="scamProgress" class="h-2.5 rounded-full transition-all duration-700"></div>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-widest">Verdict</span>
+                <span id="scamVerdict" class="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest">SAFE</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PageRank Score -->
+      <div class="bg-white p-8 rounded-[32px] shadow-sm border border-slate-200">
+        <div class="flex items-center gap-4 mb-6">
+          <div class="w-12 h-12 bg-purple-100 text-purple-600 rounded-2xl flex items-center justify-center text-xl">🌐</div>
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">PageRank Network Analysis</h2>
+            <p class="text-xs text-slate-500 mt-1">Compute receiver's network centrality score</p>
+          </div>
+        </div>
+        
+        <div class="space-y-4">
+          <button id="btnComputePageRank" class="w-full py-4 bg-purple-600 text-white rounded-2xl font-bold hover:bg-purple-700 transition-all flex items-center justify-center gap-2">
+            <span>🌐</span> Compute PageRank Score
+          </button>
+          <div id="pagerankResult" class="hidden">
+            <div class="bg-slate-50 rounded-2xl p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-widest">PageRank Score</span>
+                <span class="text-2xl font-black text-purple-600" id="pagerankScore">0.00</span>
+              </div>
+              <div class="w-full bg-slate-200 rounded-full h-2.5">
+                <div id="pagerankProgress" class="h-2.5 bg-purple-500 rounded-full transition-all duration-700"></div>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-widest">Network Position</span>
+                <span id="pagerankPosition" class="text-sm font-bold text-purple-600">Medium</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Final Risk Computation -->
+    <div class="bg-gradient-to-r from-slate-900 to-slate-700 p-8 rounded-[32px] shadow-xl text-white">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl font-bold">Final Risk Assessment</h2>
+        <button id="btnComputeFinalRisk" class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold transition-all flex items-center gap-2">
+          <span>🎯</span> Compute Final Risk
+        </button>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8" id="riskComponents">
+        <div class="bg-white/10 border border-white/20 p-4 rounded-2xl">
+          <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">ML Risk</span>
+          <p class="text-xl font-black" id="finalMLRisk">-</p>
+        </div>
+        <div class="bg-white/10 border border-white/20 p-4 rounded-2xl">
+          <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Reputation Risk</span>
+          <p class="text-xl font-black" id="finalRepRisk">-</p>
+        </div>
+        <div class="bg-white/10 border border-white/20 p-4 rounded-2xl">
+          <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Scam Risk</span>
+          <p class="text-xl font-black" id="finalScamRisk">-</p>
+        </div>
+        <div class="bg-white/10 border border-white/20 p-4 rounded-2xl">
+          <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">PageRank</span>
+          <p class="text-xl font-black" id="finalPageRank">-</p>
+        </div>
+      </div>
+      
+      <div class="bg-white/10 border border-white/20 p-6 rounded-2xl">
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-lg font-bold">Combined Risk Score</span>
+          <span class="text-3xl font-black" id="finalRiskScore">0.00</span>
+        </div>
+        <div class="w-full bg-white/20 rounded-full h-3 mb-4">
+          <div id="finalRiskProgress" class="h-3 rounded-full transition-all duration-700"></div>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-lg font-bold">Risk Level</span>
+          <span id="finalRiskLevel" class="px-4 py-2 rounded-full text-sm font-black uppercase tracking-widest">LOW</span>
+        </div>
+        <div class="mt-4 p-4 bg-white/5 rounded-xl">
+          <p class="text-sm text-slate-300" id="signatureRequirement">Signature requirements will be shown here...</p>
+        </div>
+      </div>
+      
+      <div class="mt-6 flex gap-4">
+        <button id="btnUpdateTransaction" class="flex-1 py-4 bg-green-600 hover:bg-green-700 text-white rounded-2xl font-bold transition-all flex items-center justify-center gap-2">
+          <span>✅</span> Update Transaction with Final Risk
+        </button>
+        <button id="btnBackToSender" class="px-8 py-4 bg-white/10 hover:bg-white/20 text-white rounded-2xl font-bold transition-all">
+          ← Back to Sender
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Success Modal -->
+  <div id="successModal" class="modal-overlay">
+    <div class="bg-white w-[420px] mx-auto mt-[15vh] p-8 rounded-[32px] shadow-2xl text-center">
+      <div class="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-3xl mx-auto mb-6">✅</div>
+      <h3 class="text-xl font-bold text-slate-900 mb-2">Analysis Complete!</h3>
+      <p class="text-xs text-slate-500 leading-relaxed px-4">Transaction has been updated with the final risk score and will follow the appropriate signature workflow.</p>
+      <button id="btnCloseSuccess" class="w-full mt-6 py-4 bg-green-600 text-white rounded-2xl font-bold hover:bg-green-700 transition-all">Continue</button>
+    </div>
+  </div>
+
+  <script src="/common.js"></script>
+  <script>
+    const auth = requireRole('sender');
+    document.getElementById('navLogout').onclick = () => logout();
+
+    // Get transaction ID from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const txId = urlParams.get('tx_id');
+    
+    if (!txId) {
+      showToast('Transaction ID missing', 'error');
+      setTimeout(() => window.location.href = '/sender.html', 2000);
+    }
+
+    let transactionData = null;
+    let analysisResults = {
+      mlRisk: null,
+      reputation: null,
+      scam: null,
+      pagerank: null
+    };
+
+    // Load transaction details
+    async function loadTransaction() {
+      try {
+        const data = await apiGet(`/transactions/${txId}`);
+        transactionData = data;
+        
+        // Update UI with transaction details
+        document.getElementById('detailAmount').textContent = formatCurrency(data.amount);
+        document.getElementById('detailReceiver').textContent = data.to_account || '---';
+        document.getElementById('detailIP').textContent = data.sender_ip || '---';
+        document.getElementById('detailTimestamp').textContent = formatDate(data.created_at);
+        
+        // Update status badge
+        const badge = document.getElementById('txStatusBadge');
+        badge.textContent = (data.status || 'pending').toUpperCase();
+        badge.className = 'px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest ' + 
+          (data.status === 'approved' ? 'bg-green-50 text-green-600' : 'bg-amber-50 text-amber-600');
+        
+        // Auto-fill message if available
+        if (data.description) {
+          document.getElementById('scamMessageInput').value = data.description;
+        }
+        
+      } catch (e) {
+        showToast('Failed to load transaction', 'error');
+        console.error(e);
+      }
+    }
+
+    // QR Scanner
+    const qrDropZone = document.getElementById('qrDropZone');
+    const qrFileInput = document.getElementById('qrFileInput');
+    
+    qrDropZone.addEventListener('click', () => qrFileInput.click());
+    qrDropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      qrDropZone.classList.add('border-purple-400', 'bg-purple-50');
+    });
+    qrDropZone.addEventListener('dragleave', () => {
+      qrDropZone.classList.remove('border-purple-400', 'bg-purple-50');
+    });
+    qrDropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      qrDropZone.classList.remove('border-purple-400', 'bg-purple-50');
+      handleQRFile(e.dataTransfer.files[0]);
+    });
+    
+    qrFileInput.addEventListener('change', (e) => {
+      handleQRFile(e.target.files[0]);
+    });
+
+    async function handleQRFile(file) {
+      if (!file) return;
+      
+      const formData = new FormData();
+      formData.append('file', file);
+      
+      try {
+        showToast('Decoding QR code...');
+        const result = await apiPost('/qr/decode', formData, true);
+        
+        document.getElementById('qrResult').classList.remove('hidden');
+        document.getElementById('qrDecodedData').textContent = result.raw_data || 'No data found';
+        
+        const statusBadge = document.getElementById('qrStatusBadge');
+        if (result.success) {
+          statusBadge.textContent = 'VALID';
+          statusBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-green-100 text-green-600';
+          
+          if (result.receiver) {
+            document.getElementById('qrReceiverInfo').innerHTML = `
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-widest">Receiver Account</span>
+                <span class="text-sm font-bold text-slate-900">${result.receiver}</span>
+              </div>
+              ${result.amount ? `
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-500 uppercase tracking-widest">Amount</span>
+                  <span class="text-sm font-bold text-slate-900">${formatCurrency(result.amount)}</span>
+                </div>
+              ` : ''}
+            `;
+            
+            document.getElementById('btnAutoFillQR').classList.remove('hidden');
+            document.getElementById('btnAutoFillQR').onclick = () => {
+              if (result.receiver && transactionData) {
+                // Update transaction receiver
+                apiPost(`/transactions/${txId}/update`, { to_account: result.receiver })
+                  .then(() => {
+                    document.getElementById('detailReceiver').textContent = result.receiver;
+                    showToast('Receiver updated from QR', 'success');
+                  })
+                  .catch(e => showToast('Failed to update receiver', 'error'));
+              }
+            };
+          }
+        } else {
+          statusBadge.textContent = 'ERROR';
+          statusBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-red-100 text-red-600';
+        }
+        
+      } catch (e) {
+        showToast('QR decode failed: ' + e.message, 'error');
+      }
+    }
+
+    // ML Model Risk
+    document.getElementById('btnComputeMLRisk').addEventListener('click', async () => {
+      const model = document.getElementById('mlModelSelect').value;
+      if (!model) {
+        showToast('Please select a model', 'error');
+        return;
+      }
+      
+      try {
+        showToast('Computing ML risk...');
+        const result = await apiPost('/analysis/model-risk', {
+          tx_id: txId,
+          model: model
+        });
+        
+        analysisResults.mlRisk = result;
+        document.getElementById('mlRiskResult').classList.remove('hidden');
+        document.getElementById('mlRiskScore').textContent = (result.probability * 100).toFixed(2) + '%';
+        document.getElementById('mlRiskProgress').style.width = (result.probability * 100) + '%';
+        document.getElementById('mlRiskProgress').className = 'h-2.5 rounded-full transition-all duration-700 ' + 
+          (result.probability < 0.3 ? 'bg-green-500' : result.probability < 0.7 ? 'bg-amber-500' : 'bg-red-500');
+        document.getElementById('mlRiskLevel').textContent = result.level;
+        document.getElementById('mlRiskLevel').className = 'px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ' + 
+          (result.level === 'LOW' ? 'bg-green-100 text-green-600' : result.level === 'MEDIUM' ? 'bg-amber-100 text-amber-600' : 'bg-red-100 text-red-600');
+        
+        showToast('ML risk computed', 'success');
+      } catch (e) {
+        showToast('ML risk computation failed: ' + (e.message || e), 'error');
+        console.error(e);
+      }
+    });
+
+    // Receiver Reputation
+    document.getElementById('btnComputeReputation').addEventListener('click', async () => {
+      try {
+        showToast('Computing reputation score...');
+        const result = await apiPost('/analysis/reputation', {
+          receiver: transactionData.to_account
+        });
+        
+        analysisResults.reputation = result;
+        document.getElementById('reputationResult').classList.remove('hidden');
+        document.getElementById('reputationScore').textContent = result.score.toFixed(2);
+        document.getElementById('reputationProgress').style.width = (result.score * 10) + '%'; // Scale to 0-100
+        document.getElementById('reputationRisk').textContent = result.risk.toFixed(3);
+        
+        showToast('Reputation score computed', 'success');
+      } catch (e) {
+        showToast('Reputation computation failed', 'error');
+      }
+    });
+
+    // NLP Scam Detection
+    document.getElementById('btnComputeScam').addEventListener('click', async () => {
+      const message = document.getElementById('scamMessageInput').value.trim();
+      if (!message) {
+        showToast('Please enter a message', 'error');
+        return;
+      }
+      
+      try {
+        showToast('Analyzing scam message...');
+        const result = await apiPost('/analysis/scam', {
+          message: message
+        });
+        
+        analysisResults.scam = result;
+        document.getElementById('scamResult').classList.remove('hidden');
+        document.getElementById('scamScore').textContent = (result.probability * 100).toFixed(2) + '%';
+        document.getElementById('scamProgress').style.width = (result.probability * 100) + '%';
+        document.getElementById('scamProgress').className = 'h-2.5 rounded-full transition-all duration-700 ' + 
+          (result.probability < 0.3 ? 'bg-green-500' : result.probability < 0.7 ? 'bg-amber-500' : 'bg-red-500');
+        document.getElementById('scamVerdict').textContent = result.verdict;
+        document.getElementById('scamVerdict').className = 'px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ' + 
+          (result.verdict === 'SAFE' ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600');
+        
+        showToast('Scam analysis complete', 'success');
+      } catch (e) {
+        showToast('Scam analysis failed', 'error');
+      }
+    });
+
+    // PageRank
+    document.getElementById('btnComputePageRank').addEventListener('click', async () => {
+      try {
+        showToast('Computing PageRank score...');
+        const result = await apiPost('/analysis/pagerank', {
+          receiver: transactionData.to_account
+        });
+        
+        analysisResults.pagerank = result;
+        document.getElementById('pagerankResult').classList.remove('hidden');
+        document.getElementById('pagerankScore').textContent = result.score.toFixed(3);
+        document.getElementById('pagerankProgress').style.width = (result.score * 100) + '%';
+        document.getElementById('pagerankPosition').textContent = result.position;
+        
+        showToast('PageRank computed', 'success');
+      } catch (e) {
+        showToast('PageRank computation failed', 'error');
+      }
+    });
+
+    // Final Risk Computation
+    document.getElementById('btnComputeFinalRisk').addEventListener('click', () => {
+      // Check if all components are computed
+      if (!analysisResults.mlRisk || !analysisResults.reputation || !analysisResults.scam || !analysisResults.pagerank) {
+        showToast('Please compute all risk components first', 'error');
+        return;
+      }
+      
+      // Advanced Risk Score = w1*P(fraud) + w2*AnomalyScore + w3*(1-Rep(R)) + w4*PR(R) + w5*InitialScanFactor
+      const w1 = 0.25, w2 = 0.15, w3 = 0.20, w4 = 0.10, w5 = 0.30;
+      
+      const mlRisk = analysisResults.mlRisk.probability;
+      const reputationRisk = analysisResults.reputation.risk;
+      const scamRisk = analysisResults.scam.probability;
+      const pagerankScore = analysisResults.pagerank.score;
+      
+      // Calculate initial scan factor: weight the previous level heavily if it was HIGH
+      let initialFactor = (transactionData.risk_score || 0);
+      if (transactionData.risk_level === 'HIGH') initialFactor = Math.max(initialFactor, 0.95);
+      else if (transactionData.risk_level === 'MEDIUM') initialFactor = Math.max(initialFactor, 0.50);
+
+      let finalRisk = (w1 * mlRisk) + (w2 * scamRisk) + (w3 * reputationRisk) + (w4 * pagerankScore) + (w5 * initialFactor);
+      
+      // STRICT ENFORCEMENT: If initial scan was HIGH, final must remain HIGH
+      if (transactionData && transactionData.risk_level === 'HIGH') {
+        finalRisk = Math.max(finalRisk, 0.85);
+      } else if (transactionData && transactionData.risk_level === 'MEDIUM') {
+        finalRisk = Math.max(finalRisk, 0.45);
+      }
+      
+      // Determine risk level based on computed RS
+      let riskLevel = 'LOW';
+      if (finalRisk >= 0.70) riskLevel = 'HIGH';
+      else if (finalRisk >= 0.30) riskLevel = 'MEDIUM';
+      
+      // OVERRIDE: If the sender dashboard already established HIGH risk, we ENFORCE it here.
+      if (transactionData && transactionData.risk_level === 'HIGH') {
+        riskLevel = 'HIGH';
+      } else if (transactionData && transactionData.risk_level === 'MEDIUM' && riskLevel === 'LOW') {
+        riskLevel = 'MEDIUM';
+      }
+
+      // Determine signature requirements according to FINAL risk level
+      let signatures = 1;
+      if (riskLevel === 'HIGH') signatures = 3;
+      else if (riskLevel === 'MEDIUM') signatures = 2;
+      
+      // Update UI
+      document.getElementById('finalMLRisk').textContent = (mlRisk * 100).toFixed(1) + '%';
+      document.getElementById('finalRepRisk').textContent = reputationRisk.toFixed(3);
+      document.getElementById('finalScamRisk').textContent = (scamRisk * 100).toFixed(1) + '%';
+      document.getElementById('finalPageRank').textContent = pagerankScore.toFixed(3);
+      
+      document.getElementById('finalRiskScore').textContent = (finalRisk * 100).toFixed(2) + '%';
+      document.getElementById('finalRiskProgress').style.width = (finalRisk * 100) + '%';
+      document.getElementById('finalRiskProgress').className = 'h-3 rounded-full transition-all duration-700 ' + 
+        (finalRisk < 0.3 ? 'bg-green-500' : finalRisk < 0.7 ? 'bg-amber-500' : 'bg-red-500');
+      
+      const levelBadge = document.getElementById('finalRiskLevel');
+      levelBadge.textContent = riskLevel;
+      levelBadge.className = 'px-4 py-2 rounded-full text-sm font-black uppercase tracking-widest ' + 
+        (riskLevel === 'LOW' ? 'bg-green-100 text-green-600' : riskLevel === 'MEDIUM' ? 'bg-amber-100 text-amber-600' : 'bg-red-100 text-red-600');
+      
+      document.getElementById('signatureRequirement').textContent = 
+        `This transaction requires ${signatures} signature${signatures > 1 ? 's' : ''}: ` +
+        (signatures === 1 ? 'Teller only' : signatures === 2 ? 'Teller + Manager' : 'Teller + Manager + Admin');
+      
+      // Store final risk for update
+      window.finalRiskData = {
+        risk_score: finalRisk,
+        risk_level: riskLevel,
+        required_signatures: signatures
+      };
+      
+      showToast('Final risk computed', 'success');
+    });
+
+    // Update Transaction with Final Risk
+    document.getElementById('btnUpdateTransaction').addEventListener('click', async () => {
+      if (!window.finalRiskData) {
+        showToast('Please compute final risk first', 'error');
+        return;
+      }
+      
+      try {
+        showToast('Updating transaction...');
+        await apiPost(`/transactions/${txId}/update-risk`, window.finalRiskData);
+        
+        document.getElementById('successModal').style.display = 'block';
+      } catch (e) {
+        showToast('Failed to update transaction', 'error');
+      }
+    });
+
+    // Modal handlers
+    document.getElementById('btnCloseSuccess').addEventListener('click', () => {
+      document.getElementById('successModal').style.display = 'none';
+      window.location.href = '/sender.html';
+    });
+
+    // Back to sender
+    document.getElementById('btnBackToSender').addEventListener('click', () => {
+      window.location.href = '/sender.html';
+    });
+
+    // Initialize
+    loadTransaction();
+  </script>
+</body>
+</html>
